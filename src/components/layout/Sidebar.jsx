@@ -85,12 +85,17 @@ export default function Sidebar({ route }) {
         }
   )
   // Ẩn mục vai hiện tại không được vào; section rỗng cũng ẩn.
+  // games/gameRoom chỉ hiện cho vai có flag 'games' (owner).
   const ok = allowedRoutes(role)
+  const showGames = can(role, 'games')
   let items = built
-  if (ok) {
-    const keep = built.filter((it) => it.section || ok.indexOf(it.value) >= 0)
-    items = keep.filter((it, i) => !it.section || (keep[i + 1] && !keep[i + 1].section))
-  }
+  const keep = built.filter((it) => {
+    if (it.section) return true
+    if ((it.value === 'games' || it.value === 'gameRoom') && !showGames) return false
+    if (ok && ok.indexOf(it.value) < 0) return false
+    return true
+  })
+  items = keep.filter((it, i) => !it.section || (keep[i + 1] && !keep[i + 1].section))
 
   return (
     <nav style={S.nav}>

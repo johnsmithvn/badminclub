@@ -122,9 +122,13 @@ export default function MoreSheet({ open, onClose, route }) {
   // Trang gọn lại cho mobile (app.json → ui.mobileHidden) không hiện ở đây; link trong app vẫn mở được.
   // Hết mục thì cả nhóm ẩn (nhóm Tiền chỉ còn Công nợ + Sổ quỹ → ẩn cả nhóm).
   const ok = allowedRoutes(role)
+  const showGames = can(role, 'games')
   const visibleGroups = GROUPS.map((g) => ({
     ...g,
-    items: g.items.filter((it) => (!ok || ok.includes(it.value)) && !cfg.ui.mobileHidden.includes(it.value)),
+    items: g.items.filter((it) => {
+      if ((it.value === 'games' || it.value === 'gameRoom') && !showGames) return false
+      return (!ok || ok.includes(it.value)) && !cfg.ui.mobileHidden.includes(it.value)
+    }),
   })).filter((g) => g.items.length > 0)
 
   const handleItemClick = (it) => {

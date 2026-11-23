@@ -12,7 +12,7 @@ import AppLayout from '#components/layout/AppLayout.jsx'
 import { useApp } from '#contexts/AppContext.jsx'
 import { useAuth } from '#contexts/AuthContext.jsx'
 import { PAGES, PUBLIC_PATHS, keyOfPath } from '#routes'
-import { allowedRoutes } from '#lib/roles.js'
+import { allowedRoutes, can } from '#lib/roles.js'
 import { myMember } from '#lib/money.js'
 import { hasSupabase } from '#supabase'
 import { t } from '#i18n'
@@ -173,6 +173,8 @@ function InClub() {
   // Vai không được vào route này → về Trang chủ, KHÔNG hiện trang lỗi.
   const ok = allowedRoutes(role)
   if (ok && ok.indexOf(route) < 0) return <Navigate to="/" replace />
+  // Mini-game chỉ cho vai có flag 'games' (owner).
+  if ((route === 'games' || route === 'gameRoom') && !can(role, 'games')) return <Navigate to="/" replace />
 
   return (
     <AppLayout route={route}>
