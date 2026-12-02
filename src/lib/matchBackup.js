@@ -9,6 +9,18 @@ export const MATCH_BACKUP_SCHEMA = 'badminclub_matches'
 // (mất ×2) và bỏ sót điểm cược, mà nhìn file không phân biệt được "CLB không có kèo" với "xuất bị rơi".
 export const MATCH_BACKUP_VERSION = 3
 
+// Bục vinh danh của mùa đóng trước 0073 chép nguyên hồ sơ hội viên (SĐT, email, số tài khoản).
+// Liệt kê trường được giữ chứ không liệt kê trường phải bỏ: hồ sơ thêm cột mới thì không tự lọt ra file.
+const PODIUM_EXPORT_FIELDS = ['id', 'name', 'rank', 'gender', 'level', 'totalSeasonPoints', 'winsCount', 'matchesCount', 'winRate']
+
+/**
+ * Replacer cho `JSON.stringify`: gọn `podiumSnapshot` ở MỌI độ sâu. MỌI file xuất mang cấu hình mùa
+ * phải qua đây — file truy vết còn chứa nó trong `old_data` / `new_data` của lịch sử thay đổi.
+ */
+export const stripPodium = (key, value) => (key === 'podiumSnapshot' && Array.isArray(value)
+  ? value.map((p) => Object.fromEntries(PODIUM_EXPORT_FIELDS.filter((k) => p?.[k] !== undefined).map((k) => [k, p[k]])))
+  : value)
+
 const keysOf = (m) => (m?.playerKeys?.length ? m.playerKeys : [...(m?.teamA || []), ...(m?.teamB || [])])
 
 /**
@@ -113,7 +125,7 @@ export function buildMatchBackup(db = {}, range = null) {
       // Cấu hình mùa THẬT của CLB (khung ngày, thang điểm, hệ số kèo, điểm khởi đầu). Mùa đã tạo
       // giữ bản thang riêng của nó, nên sửa app.json không đổi điểm mùa đang chạy — phân tích cần
       // biết production đang tính bằng thang nào. Backtest KHÔNG đọc cái này: nó gác công thức code.
-      seasons: db.seasons || [],
+      seasons: JSON.parse(JSON.stringify(db.seasons || [], stripPodium)),
       // Kèo cả vòng đời (chưa đánh, huỷ, hết hạn…) — đo được tỷ lệ kèo thành trận, ai gạ ai.
       challenges: keptChallenges.map((c) => ({ ...c })),
       // Phiếu cược cộng/trừ thẳng vào điểm mùa. Lấy mọi trạng thái; điểm mùa chỉ đọc won/lost.

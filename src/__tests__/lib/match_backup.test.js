@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildMatchBackup, validateMatchBackup, MATCH_BACKUP_SCHEMA } from '#lib/matchBackup.js'
+import { buildMatchBackup, stripPodium, validateMatchBackup, MATCH_BACKUP_SCHEMA } from '#lib/matchBackup.js'
 
 /**
  * Sao lưu / khôi phục lịch sử trận.
@@ -227,5 +227,17 @@ test('Lọc khoảng thời gian khi xuất', async (t) => {
     assert.deepEqual(b.ref.playerRatings, { m1: { rating: 612, gamesCount: 30, winsCount: 20, lossesCount: 10 } })
     assert.equal(b.ref.members[0].role, 'owner')
     assert.equal('phone' in b.ref.members[0] || 'bankNo' in b.ref.members[0], false, 'File phân tích đi khắp nơi — không được mang theo SĐT, số tài khoản')
+  })
+
+  await t.test('15. Bục vinh danh mùa cũ chép cả hồ sơ: file xuất chỉ giữ trường gọn', () => {
+    const PHONE = '0900000000'
+    const podiumSnapshot = [{ id: 'm1', name: 'A', rank: 1, totalSeasonPoints: 408, member: { phone: PHONE, bankNo: PHONE, email: PHONE } }]
+    const d = { ...db(), seasons: [{ id: 'S3', podiumSnapshot }] }
+    const b = buildMatchBackup(d)
+    assert.deepEqual(b.ref.seasons[0].podiumSnapshot, [{ id: 'm1', name: 'A', rank: 1, totalSeasonPoints: 408 }])
+    assert.equal(d.seasons[0].podiumSnapshot[0].member.phone, PHONE, 'Xuất file không được sửa dữ liệu đang chạy')
+    // Hình dạng file truy vết: clubs.seasons + lịch sử sửa clubs.
+    const trace = { tables: { clubs: [{ seasons: d.seasons }] }, audit: [{ old_data: { seasons: d.seasons }, new_data: { seasons: d.seasons } }] }
+    assert.equal(JSON.stringify(trace, stripPodium).includes(PHONE), false, 'Lịch sử thay đổi cũng mang bản sao bục vinh danh')
   })
 })

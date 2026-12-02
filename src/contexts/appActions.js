@@ -22,7 +22,7 @@ import { pathOf, buildPushUrl } from '#routes'
 import { t } from '#i18n'
 import { getMemberStreak, cleanShelf, calculateMemberBadges, resolveBadgeId } from '#lib/badges.js'
 import { seasonMatchesOf, calculateSeasonLeaderboard, buildSeasonStandings, frozenSeasonOf, seasonKeyOf } from '#lib/season.js'
-import { buildMatchBackup, validateMatchBackup } from '#lib/matchBackup.js'
+import { buildMatchBackup, stripPodium, validateMatchBackup } from '#lib/matchBackup.js'
 import cfgBadges from '#config/badges.json' with { type: 'json' }
 import { flushNow, freezeSeason as freezeSeasonIo, loadSeasonStandings as loadSeasonStandingsIo, loadTrace, pollSessionSlice, syncPatchMatchVideo } from '#contexts/storage.js'
 import { cleanVideoParts, matchVideosOf } from '#utils/videoUtils.js'
@@ -2461,7 +2461,7 @@ export function makeActions({ setDb, setUi, dbRef, uiRef, navRef, toast, reload,
           clubId: d.clubId, clubCode: d.club?.code || '', clubName: d.club?.name || '',
           tables, audit,
         }
-        const blob = new Blob([JSON.stringify(data)], { type: 'application/json' })
+        const blob = new Blob([JSON.stringify(data, stripPodium)], { type: 'application/json' })
         const url = URL.createObjectURL(blob)
         const aEl = document.createElement('a')
         const fileName = `truy_vet_${d.club?.code || 'badmin'}_${new Date().toISOString().slice(0, 10)}.json`
