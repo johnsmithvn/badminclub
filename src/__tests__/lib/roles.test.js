@@ -27,7 +27,8 @@ assert.equal(can('treasurer', 'settings'), false, 'thủ quỹ xem được Cài
 assert.equal(can('member', 'assign'), false, 'thành viên chỉ XEM sơ đồ sân')
 assert.equal(can('member', 'money'), false, 'thành viên chỉ XEM tiền')
 assert.equal(can('member', 'viewAll'), true, 'thành viên xem được toàn bộ')
-assert.deepEqual(perm.flags.member, ['viewAll'], 'thành viên chỉ có cờ viewAll')
+assert.deepEqual(perm.flags.member, ['viewAll', 'games'], 'thành viên chỉ có cờ viewAll + games')
+assert.ok(ROLE_KEYS.every((r) => can(r, 'games')), 'mini-game mở cho mọi vai (2026-12-04)')
 assert.equal(can('vai lạ', 'money'), false, 'vai không có trong ma trận thì không được gì, không throw')
 assert.equal(can('owner', 'cờ lạ'), false)
 
@@ -48,7 +49,8 @@ seedRows.forEach(([, role, rest]) => {
   assert.equal(bits.length, COLS.length, 'seed ' + role + ' phải có đủ 6 cờ')
   const fromSql = COLS.filter((_, i) => bits[i])
   assert.deepEqual(
-    [...(perm.flags[role] || [])].sort(),
+    // 'games' là cờ chỉ của UI (ẩn/hiện mini-game), RLS không dùng nên seed SQL không có cột này.
+    (perm.flags[role] || []).filter((f) => f !== 'games').sort(),
     fromSql.sort(),
     'permissions.json và seed role_permissions LỆCH NHAU ở vai ' + role
   )

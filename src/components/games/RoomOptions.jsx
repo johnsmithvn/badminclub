@@ -1,5 +1,5 @@
 import { Alert, Checkbox, Input, Select, Switch } from '#ds'
-import { BOARD_POINTS, NO_STAKE, SP_GAMES, SP_MAX, STAKES, buyinsOf, spOf, stakeOf } from '#lib/games/registry.js'
+import { BOARD_POINTS, NO_STAKE, SP_GAMES, SP_MAX, SP_ON, STAKES, buyinsOf, spOf, stakeOf } from '#lib/games/registry.js'
 import { ROLE_IDS as MASOI_ROLE_IDS, SPECIALS as MASOI_SPECIALS, WOLF, isWolf, lineupOf, minPlayersOf } from '#lib/games/masoi.js'
 import { fieldsOf } from '#components/games/roomFields.js'
 import { t } from '#i18n'
@@ -54,8 +54,9 @@ export default function RoomOptions({ gameId, opts, setOpts, coins = 0, stakeLoc
           </div>
         )
       })}
-      {/* Cược điểm mùa (0110): một phòng chỉ cược một thứ — đang cược xu thì ẩn ô này và ngược lại. */}
-      {SP_GAMES.includes(gameId) && !stakeLocked && stake === 0 && (
+      {/* Cược điểm mùa (0110): một phòng chỉ cược một thứ — đang cược xu thì ẩn ô này và ngược lại.
+          Tạm tắt bằng SP_ON ở registry.js. */}
+      {SP_ON && SP_GAMES.includes(gameId) && !stakeLocked && stake === 0 && (
         <Input
           type="number"
           inputMode="numeric"

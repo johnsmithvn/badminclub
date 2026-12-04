@@ -128,6 +128,11 @@ export const stakeOf = (options) => (STAKES.includes(options?.stake) ? options.s
 /** Game được cược điểm mùa: có bản chấm server (trừ 3 game cờ — chủ dự án chấp nhận), không thuần may rủi. */
 export const SP_GAMES = ['caro', 'oanquan', 'coganh', 'colat', 'chamo', 'covay', 'bantau', 'noitu', 'baibip',
   'tienlen', 'phom', 'covua', 'cotuong', 'coup']
+/**
+ * TẠM TẮT cược điểm mùa (chủ dự án 2026-12-04: chỉ cược xu): ẩn ô nhập ở form tạo phòng + storage.js bỏ qua sổ
+ * game_season_points (điểm đã ăn thua không tính vào điểm mùa). Server 0110 và dữ liệu còn nguyên. Bật lại: đổi thành true.
+ */
+export const SP_ON = false
 /** Trần điểm mùa mỗi người bỏ vào hũ một ván. */
 export const SP_MAX = 20
 /** Điểm mùa mỗi người bỏ vào hũ — như game_sp ở SQL: số nguyên 1..SP_MAX, khác là 0 (không cược). */

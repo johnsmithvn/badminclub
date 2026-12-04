@@ -13,6 +13,7 @@ import { supabase, unwrap } from '#supabase'
 import { SLICE_TABLES, clubRow, diff, hasHalfWrittenMatch, mergeSessionSlice, toDb, toGameMove, toGamePlayer, toGameRoom, toLibPost, toRows, toStanding, toTour, toTourMatch, toTourMatchEdit, videosRow } from '#contexts/dbmap.js'
 import { isoOf, monthOf, todayISO } from '#utils/dates.js'
 import { t } from '#i18n'
+import { SP_ON } from '#lib/games/registry.js'
 import cfg from '#config/app.json' with { type: 'json' }
 
 /* ---------- ảnh chụp lần đồng bộ gần nhất ---------- */
@@ -138,7 +139,8 @@ export async function load(clubId, soft = false) {
     // DB chưa chạy 0069 thì chưa có bảng: coi như sân trống, không làm hỏng cả lần nạp.
     liveMatches: liveMatches.error ? [] : (liveMatches.data || []),
     // Cược điểm mùa trong mini-game (0110). Chưa chạy migration thì coi như chưa ai cược.
-    gameSeasonPoints: gameSeasonPoints.error ? [] : (gameSeasonPoints.data || []),
+    // SP_ON tắt (2026-12-04): bỏ qua sổ → điểm mùa ăn thua từ game không còn tính, dữ liệu trong bảng giữ nguyên.
+    gameSeasonPoints: !SP_ON || gameSeasonPoints.error ? [] : (gameSeasonPoints.data || []),
   }
 
   if (soft && (synced.clubId !== clubId || pending || running || dirty || gen !== g0)) return null

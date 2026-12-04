@@ -173,7 +173,7 @@ function InClub() {
   // Vai không được vào route này → về Trang chủ, KHÔNG hiện trang lỗi.
   const ok = allowedRoutes(role)
   if (ok && ok.indexOf(route) < 0) return <Navigate to="/" replace />
-  // Mini-game chỉ cho vai có flag 'games' (owner).
+  // Mini-game chỉ cho vai có flag 'games' (permissions.json — hiện mở cho mọi vai).
   if ((route === 'games' || route === 'gameRoom') && !can(role, 'games')) return <Navigate to="/" replace />
 
   return (

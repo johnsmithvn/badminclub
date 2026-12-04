@@ -3,8 +3,8 @@
   "order": ["owner", "treasurer", "member"],
   "flags": {
     "owner": ["money", "members", "sessions", "assign", "settings", "viewAll", "games"],
-    "treasurer": ["money", "sessions", "assign", "viewAll"],
-    "member": ["viewAll"]
+    "treasurer": ["money", "sessions", "assign", "viewAll", "games"],
+    "member": ["viewAll", "games"]
   },
   "routes": {
     "owner": null,
