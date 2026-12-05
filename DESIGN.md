@@ -210,6 +210,13 @@ cân, hiệu ứng, màn kết thúc dùng chung ở `ChessStage.jsx` (`ChessSta
 - **Bàn Cờ vây · Vây sao** (cùng bản, 2026-11-14): cùng ngoại lệ — trời đêm tinh vân, lưới phát sáng, Đen là hành tinh có
   vành, Trắng là ngôi sao (vẽ bằng CSS, cỡ theo khoảng cách đường kẻ — bàn 588 cho cả 9 / 13 / 19). Màu đất lúc đếm, ảnh đại
   diện (`SKY`) viết cứng; nút Đặt quân / Bỏ lượt, bảng điểm dưới bàn vẫn dùng token. Hiệu ứng `cv*` / `csSwirl` / `csCore`.
+- **Bàn Domino · Bàn gỗ quán nước** (bản "Giao diện 6 game", 2026-12-05): cùng ngoại lệ, bảng màu `DM` trong `DominoBoard.jsx`
+  (mặt bàn gỗ viền tối, quân ngà chấm đen / đỏ, nọc lưng xanh). Máy tính: đối thủ ngồi trái / trên / phải bàn; điện thoại và
+  người xem: đối thủ một hàng trên bàn. Con đôi nằm dọc trên dây, hai mốc đầu dây viền ngọc nét đứt, quân trên tay dựng đứng.
+  Thanh của mình + nút Nối đầu / Bốc nọc dưới bàn dùng token.
+- **Bàn Lô tô · Gánh hội chợ** (cùng bản): cùng ngoại lệ, bảng màu `LT` trong `LoToBoard.jsx` (gánh tối, mái bạt sọc đỏ, dây đèn
+  chỉ trên máy tính, thẻ số gỗ, tờ dò giấy viền đỏ — số đã xướng khoanh bút đỏ, hàng đủ xanh lá, hàng chờ vàng nét đứt). Chữ
+  trong gánh viết cứng màu sáng vì nền gánh tối ở cả hai chế độ. Nút `k/90` đổi chỗ tờ dò ↔ bảng 90 số (người xem chỉ có bảng).
 - **Skin "Sinh động" Cờ vua / Cờ tướng** (cùng bản, 2026-11-14): quân là ảnh nhân vật (`CHESS_ART` Mặt Trời / Mặt Trăng,
   `XIANGQI_ART` Đỏ / Đen — `characters.js`), đầu quân nhô lên ô / điểm phía trên (bàn không cắt tràn, ảnh không bắt chuột).
   Cờ vua ô chuyển màu theo hàng (`L` / `D` là hàm); Cờ tướng mặt gỗ + dòng nước sông (`water`). Quân úp Cờ úp vẫn quân
