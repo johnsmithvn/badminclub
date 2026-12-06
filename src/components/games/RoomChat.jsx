@@ -6,6 +6,14 @@ import { t } from '#i18n'
 
 const QUICK = ['games.room.quick1', 'games.room.quick2', 'games.room.quick3', 'games.room.quick4']
 const BUBBLE_MS = 3000 // bong bóng trên thanh người chơi tự tắt sau ngần này
+// Bộ emoji chung trong khay (mọi game): bấm là gửi luôn như sticker. Tin chỉ gồm 1 emoji trong bộ thì hiện to, không bong bóng.
+const EMOJI = [
+  '😂', '🤣', '😅', '😆', '😎', '😏', '😜', '🤔',
+  '😱', '😭', '😡', '😤', '😴', '🙄', '😬', '🤯',
+  '👍', '👎', '👏', '🙏', '🤝', '💪', '👋', '👌',
+  '🔥', '💯', '🎉', '❤️', '💔', '🤑', '🍀', '🏆',
+  '👑', '💸', '🃏', '🎲', '🐔', '🐢', '🚀', '💩',
+]
 
 /**
  * Tin chat mới nhất của từng người trong BUBBLE_MS vừa qua → { [memberId]: { text, at } } — bong bóng trên thanh người
@@ -65,7 +73,8 @@ export default function RoomChat({ g, nameOf, grow = false, dock = false, onRoom
               {(!mine || m.scope) && (
                 <span style={{ ...mono, fontSize: 11 }}>{!mine ? nameOf(m.memberId) : ''}{m.scope ? (!mine ? ' · ' : '') + t('games.room.scope.' + m.scope) : ''}</span>
               )}
-              {stk ? <img src={STICKERS[stk].src} alt={t('games.room.stk.' + stk)} title={t('games.room.stk.' + stk)} style={{ width: 64, height: 64 }} /> : (
+              {stk ? <img src={STICKERS[stk].src} alt={t('games.room.stk.' + stk)} title={t('games.room.stk.' + stk)} style={{ width: 64, height: 64 }} />
+                : EMOJI.includes(m.text) ? <span style={{ font: '40px/1.1 var(--font-sans)' }}>{m.text}</span> : (
                 <span style={{
                   maxWidth: '85%', padding: '8px 12px', borderRadius: 12, font: '400 13px/1.45 var(--font-sans)', overflowWrap: 'anywhere',
                   background: mine ? G.teal : G.inset, color: mine ? G.tealInk : G.text,
@@ -84,13 +93,20 @@ export default function RoomChat({ g, nameOf, grow = false, dock = false, onRoom
             ))}
           </div>
           {tray && (
-            <div role="group" aria-label={t('games.room.stickers')} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 4, padding: 6, borderRadius: 12, background: G.inset }}>
-              {Object.entries(STICKERS).map(([id, s]) => (
-                <button key={id} type="button" onClick={() => send(stickerText(id))} title={t('games.room.stk.' + id)} aria-label={t('games.room.stk.' + id)}
-                  style={{ display: 'grid', placeItems: 'center', padding: 4, border: 0, borderRadius: 10, background: 'transparent', cursor: 'pointer' }}>
-                  <img src={s.src} alt="" style={{ width: 48, height: 48 }} />
-                </button>
-              ))}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 6, borderRadius: 12, background: G.inset, maxHeight: 240, overflowY: 'auto', flexShrink: 0 }}>
+              <div role="group" aria-label={t('games.room.stickers')} style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 4 }}>
+                {Object.entries(STICKERS).map(([id, s]) => (
+                  <button key={id} type="button" onClick={() => send(stickerText(id))} title={t('games.room.stk.' + id)} aria-label={t('games.room.stk.' + id)}
+                    style={{ display: 'grid', placeItems: 'center', padding: 4, border: 0, borderRadius: 10, background: 'transparent', cursor: 'pointer' }}>
+                    <img src={s.src} alt="" style={{ width: 48, height: 48 }} />
+                  </button>
+                ))}
+              </div>
+              <div role="group" aria-label={t('games.room.emoji')} style={{ display: 'grid', gridTemplateColumns: 'repeat(8, minmax(0, 1fr))', gap: 2, paddingTop: 6, borderTop: '1px solid ' + G.line }}>
+                {EMOJI.map((e) => (
+                  <button key={e} type="button" onClick={() => send(e)} style={{ padding: '5px 0', border: 0, borderRadius: 8, background: 'transparent', cursor: 'pointer', font: '22px/1.2 var(--font-sans)' }}>{e}</button>
+                ))}
+              </div>
             </div>
           )}
           {g.chatScope && <span style={{ font: '500 12px/1.4 var(--font-sans)', color: G.muted }}>{t('games.room.scopeHint.' + g.chatScope)}</span>}

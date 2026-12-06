@@ -9,6 +9,7 @@ import { G, btn, card, mono, over, seg, segWrap } from '#components/games/stage.
 import MoveList from '#components/games/MoveList.jsx'
 import { ActionRow, SkinPicker } from '#components/games/ChessStage.jsx'
 import { CLOSEUP_GAMES, CloseUpToggle } from '#components/games/CutScene.jsx'
+import LandFrame, { LAND_GAMES, LandButton } from '#components/games/LandFrame.jsx'
 import { useBubbles } from '#components/games/RoomChat.jsx'
 import { stickerText } from '#components/games/characters.js'
 import { BOT_GAMES, BOT_PREFIX, gameOf, seatRange } from '#lib/games/registry.js'
@@ -144,6 +145,7 @@ export default function BotRoom({ gameId }) {
   const [prefs, setPrefs] = useState(() => loadPrefs(gameId))
   const [howto, setHowto] = useState(false)
   const [resigning, setResigning] = useState(false) // game bài: hỏi lại trước khi xin thua (như phòng online)
+  const [land, setLand] = useState(false) // điện thoại: đang ở khung xoay ngang (game bài)
   const [note, setNote] = useState('')
   const [gear, setGear] = useState(false)
   const [draft, setDraft] = useState(prefs)
@@ -344,6 +346,27 @@ export default function BotRoom({ gameId }) {
     </div>
   )
 
+  // Xoay ngang (game bài, như phòng online): `|| land` — đã vào khung ngang mà nghiêng máy thật (màn rộng hơn 768px) thì giữ.
+  const canLand = (isMobile || land) && LAND_GAMES.includes(gameId)
+  const landOn = land && canLand
+  const screen = (
+    <Suspense fallback={<Skeleton height={320} />}>
+      <Screen key={g.round} state={game.view(s, human)} mySeat={human} canMove={canMove} onMove={(m) => play(human, m, g.round)}
+        roomId={'bot-' + gameId} result={result} land={landOn} hands={fleets ?? cardHands}
+        {...(stage ? {
+          names: { [human]: t('games.bot.you'), [bots[0]]: t('games.bot.bot') },
+          bubbles: feel ? { [bots[0]]: feel } : undefined,
+          tags: { [human]: '', [bots[0]]: '· ' + t('games.bot.levelLine', { level: levelLabel }) },
+          actions, hint: tipMove, overActions: again,
+        } : inFrame ? {
+          names: { [human]: t('games.bot.you'), ...Object.fromEntries(bots.map((b, j) => [b, t('games.bot.bot') + (bots.length > 1 ? ' ' + (j + 1) : '')])) },
+          note: { [human]: botSeat == null ? status : '', ...Object.fromEntries(bots.map((b) => [b, b === botSeat ? t('games.bot.thinking') : t('games.bot.levelLine', { level: levelLabel })])) },
+          clock: clock && { seat: human, ...clock },
+          actions, hint: tipMove, ...(ownStage ? { overActions: again } : {}),
+        } : { overActions: again /* bàn thường có màn kết thúc riêng (X-O bảng phấn): nút Ván mới nằm ở đó */ })} />
+    </Suspense>
+  )
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? 10 : 14, flex: 1, minHeight: 0, minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0 }}>
@@ -359,6 +382,7 @@ export default function BotRoom({ gameId }) {
         <span style={{ flex: 1 }} />
         {stage && <SkinPicker kind={SKIN[gameId]} />}
         {CLOSEUP_GAMES.includes(gameId) && <CloseUpToggle />}
+        {canLand && <LandButton onClick={() => setLand(true)} />}
         <button type="button" aria-label={t('games.howto')} title={t('games.howto')} onClick={() => setHowto(true)} style={S.sq(false)}>
           <Icon name="book-open" size={17} />
         </button>
@@ -413,21 +437,7 @@ export default function BotRoom({ gameId }) {
         {/* Điện thoại: thẻ Máy và Bạn nằm chung một dải trên bàn (gọn), máy tính: Máy trên bàn, Bạn dưới bàn. */}
         {!inFrame && (isMobile ? <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>{botCard}{youCard}</div> : botCard)}
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-        <Suspense fallback={<Skeleton height={320} />}>
-          <Screen key={g.round} state={game.view(s, human)} mySeat={human} canMove={canMove} onMove={(m) => play(human, m, g.round)}
-            roomId={'bot-' + gameId} result={result} hands={fleets ?? cardHands}
-            {...(stage ? {
-              names: { [human]: t('games.bot.you'), [bots[0]]: t('games.bot.bot') },
-              bubbles: feel ? { [bots[0]]: feel } : undefined,
-              tags: { [human]: '', [bots[0]]: '· ' + t('games.bot.levelLine', { level: levelLabel }) },
-              actions, hint: tipMove, overActions: again,
-            } : inFrame ? {
-              names: { [human]: t('games.bot.you'), ...Object.fromEntries(bots.map((b, j) => [b, t('games.bot.bot') + (bots.length > 1 ? ' ' + (j + 1) : '')])) },
-              note: { [human]: botSeat == null ? status : '', ...Object.fromEntries(bots.map((b) => [b, b === botSeat ? t('games.bot.thinking') : t('games.bot.levelLine', { level: levelLabel })])) },
-              clock: clock && { seat: human, ...clock },
-              actions, hint: tipMove, ...(ownStage ? { overActions: again } : {}),
-            } : {})} />
-        </Suspense>
+        {!landOn && screen}
         </div>
         {!inFrame && (
           <>
@@ -446,6 +456,7 @@ export default function BotRoom({ gameId }) {
       )}
       </div>
 
+      {landOn && <LandFrame title={t('games.' + gameId + '.name')} onClose={() => setLand(false)}>{screen}</LandFrame>}
       {howto && <HowTo gameId={gameId} onClose={() => setHowto(false)} />}
       {resigning && (
         <Dialog

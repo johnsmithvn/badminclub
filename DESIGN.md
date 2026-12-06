@@ -171,11 +171,20 @@ cân, hiệu ứng, màn kết thúc dùng chung ở `ChessStage.jsx` (`ChessSta
   `BauCuaBoard.jsx` (chiếu trúc viền đỏ, giấy kem, đĩa + bát sứ men lam, xu đồng / bạc / vàng). Sáu linh vật ở
   `BauCuaIcons.jsx` cũng viết cứng màu (dùng chung cho tranh sảnh). Ghế, thanh của mình, nút quanh chiếu vẫn dùng token.
   Bát rung khi chờ mở dùng `bcShake`.
-- **Bàn Tiến lên kiểu chiếu nỉ** (bản "Tien Len", 2026-11-11): cùng ngoại lệ, bảng màu riêng `TL` trong `TienLenBoard.jsx`
-  (nỉ xanh, viền gỗ). Bàn
+- **Bàn Tiến lên kiểu chiếu cói** (bản "Tien Len", 2026-11-11; mặt chiếu cói thay nỉ xanh 2026-12-05): cùng ngoại lệ, bảng
+  màu riêng `TL` trong `TienLenBoard.jsx` — khung phản gỗ (`rim`), chiếu cói vàng rơm có sợi dệt, viền vải đỏ may chỉ, ba dải
+  hoa văn đỏ / xanh quanh mép, ô hoa thoi dệt bậc thang giữa bàn (`Chieu`, cỡ theo `mat` của từng bố cục). Chữ nằm thẳng trên
+  chiếu dùng `TL.onMat` (nâu đậm); ghế đối thủ và ô của mình (bàn hẹp / ngang) là hộp kính tối. Bàn
   860 × 660 co bằng `useFit`; khung hẹp hơn 560px thì đổi sang bàn 374 × 480 (đối thủ một hàng trên cùng, nút Gợi ý /
   Bỏ lượt / Đánh xuống dưới bàn) — không còn bắt xoay ngang (2026-11-14). Hiệu ứng
   `tlDeal` / `tlFly` / `tlStamp` ở `effects.css` + `chFlash` / `chBurst` khi chặt.
+  **Bàn tràn khung** (2026-12-05): 788 × 760 / 374 × 480 chỉ là cỡ tối thiểu — ô bàn dư chiều nào thì mặt bàn nới ra chiều
+  đó (`wideAt` / `narrowAt`: ghế trên / hai bên bám mép, khu bài của mình bám đáy), lá không phóng to quá cỡ thiết kế.
+- **Khung xoay ngang game bài** (`LandFrame.jsx`): Ba cây, Phỏm, Tiến lên, Xì dách (`LAND_GAMES`) trên điện thoại có nút
+  "⟲ Xoay ngang" ở cả phòng online lẫn chơi với máy. Khung phủ kín màn (máy còn dọc thì xoay 90°), bàn vẽ 844 × 390 (prop
+  `land`); phòng online thêm nút Phòng mở tấm bên phải (chơi với máy không có chat nên không có nút này). Game có bố cục ngang
+  hẹp (`SIDE_GAMES`, hiện chỉ Tiến lên — `LAND_SIDE` 544 × 390): tấm Phòng chơi thành cột 300px có nút ×, ĐẨY bàn sang trái
+  (`land="side"`); game khác tấm vẫn phủ mờ đè lên bàn cho tới khi có bố cục hẹp riêng.
 - **Bàn Phỏm kiểu chiếu tá lả** (bản "Phỏm · Chiếu tá lả", 2026-11-13): cùng ngoại lệ, bảng màu riêng `PH` trong
   `PhomBoard.jsx` (nỉ lục, viền gỗ chỉ vàng, kính tối trên chiếu). Hai bố cục theo bề rộng khung: rộng 788 × 760 (đối thủ
   trái / trên / phải), khung hẹp hơn 560px thì bàn 374 × 600 (đối thủ một hàng trên cùng); co bằng `useFit`. Nút Ăn / Bốc /
@@ -217,15 +226,23 @@ cân, hiệu ứng, màn kết thúc dùng chung ở `ChessStage.jsx` (`ChessSta
 - **Bàn Lô tô · Gánh hội chợ** (cùng bản): cùng ngoại lệ, bảng màu `LT` trong `LoToBoard.jsx` (gánh tối, mái bạt sọc đỏ, dây đèn
   chỉ trên máy tính, thẻ số gỗ, tờ dò giấy viền đỏ — số đã xướng khoanh bút đỏ, hàng đủ xanh lá, hàng chờ vàng nét đứt). Chữ
   trong gánh viết cứng màu sáng vì nền gánh tối ở cả hai chế độ. Nút `k/90` đổi chỗ tờ dò ↔ bảng 90 số (người xem chỉ có bảng).
+- **Bàn Cờ X-O · Bảng phấn** (cùng bản): cùng ngoại lệ, bảng màu `XO` trong `XoBoard.jsx` (khung gỗ, mặt bảng xanh `#2A4B3F`,
+  kẻ ô nét phấn hơi cong, X phấn cam / O phấn xanh, máng phấn dưới khung). Bàn lồng: bàn con được đánh viền phấn vàng. Hết ván
+  có màn kết thúc phủ mặt bảng (chữ phấn to + nút của phòng + "Xem bàn cờ"). Thanh giờ / chữ dưới bàn dùng token.
 - **Skin "Sinh động" Cờ vua / Cờ tướng** (cùng bản, 2026-11-14): quân là ảnh nhân vật (`CHESS_ART` Mặt Trời / Mặt Trăng,
   `XIANGQI_ART` Đỏ / Đen — `characters.js`), đầu quân nhô lên ô / điểm phía trên (bàn không cắt tràn, ảnh không bắt chuột).
   Cờ vua ô chuyển màu theo hàng (`L` / `D` là hàm); Cờ tướng mặt gỗ + dòng nước sông (`water`). Quân úp Cờ úp vẫn quân
   tròn. Nhãn nổi trên ô (`ChessFx pills`: Nhập thành · Thăng cấp / Hồi sinh · qua sông), lồng chiếu bí (`MateCage`, màn
   kết thúc hiện trễ `overDelay`), cảnh đấu / thăng cấp khi bật Cận cảnh (`du*` / `rise*` / `mt*` trong `effects.css`).
   Điện thoại: phòng các game này thay cột tab dưới bàn bằng thanh nhắn (`RoomChat dock`) + tấm trượt "Phòng" (Dialog sheet).
+- **Khay biểu cảm chat** (`RoomChat`, mọi game, 2026-12-06): nút mặt cười mở khay gồm 8 sticker SVG (lưới 4 cột) + bộ emoji
+  chung `EMOJI` (40 cái, lưới 8 cột, kẻ vạch ngăn), khay cao tối đa 240px tự cuộn. Bấm emoji là gửi luôn như sticker; tin chỉ
+  gồm 1 emoji trong bộ hiện to 40px, không bong bóng (emoji gõ từ bàn phím vẫn là tin chữ thường).
 - **Lá bài dùng chung** (`PlayingCard.jsx`, theo bản "Tien Len"): mặt ngà + lưng sọc đỏ, bảng màu `CARD` (`stage.js`) viết cứng, giữ
   nguyên ở sáng / tối. Tiến lên, Xì dách, Phỏm, Ba cây dùng chung `Card` (cỡ `w`; ≥ 56px in góc, nhỏ hơn in giữa) / `CardFace`;
-  Phỏm, Ba cây truyền `faces` = `RANK_FACES` của `phom.js` (hạng 0 là A). Bài bịp (bộ Q/K/A/Joker) vẽ riêng theo bản thiết kế.
+  Phỏm, Ba cây truyền `faces` = `RANK_FACES` của `phom.js` (hạng 0 là A). Lá J / Q / K từ 56px có hình người hai đầu (bản
+  "Lá J Q K vẽ hình", 2026-12-05: Bồi cầm giáo, Đầm cầm hoa, Già cầm kiếm; chất đỏ áo đỏ, chất đen áo xanh than) — chuỗi SVG
+  cố định `FIGURES` trong file, lá nhỏ hơn vẫn in chữ. Bài bịp (bộ Q/K/A/Joker) vẽ riêng theo bản thiết kế.
   Viền chọn / nhãn lá ăn vẫn dùng token. Đổi kiểu lá = sửa một file này.
 - **Mục Trò chơi (sảnh, BXH, phòng)** theo bản "Tro choi - Redesign" 1a / 1c / 3a: kiểu chung ở `components/games/stage.js`
   (`G`, `card`, `chip`, `seg`, `btn`, `tab`, `over`…) — **dùng token**, nền là theme chung (sáng / tối / sky). Header app ẩn ở

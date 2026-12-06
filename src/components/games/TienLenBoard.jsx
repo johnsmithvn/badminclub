@@ -9,13 +9,15 @@ import tl, { comboOf, deadlineOf, faceOf, groupsOf, hintOf, isBomb, isHeo, plays
 import { t } from '#i18n'
 
 /**
- * Bàn Tiến lên (bản thiết kế "Tien Len", 2026-11-11): mặt bàn nỉ ở giữa, đối thủ ngồi trái / trên / phải (lá úp + số lá
+ * Bàn Tiến lên (bản thiết kế "Tien Len", 2026-11-11): mặt chiếu ở giữa, đối thủ ngồi trái / trên / phải (lá úp + số lá
  * còn + vòng đếm giờ lượt), bộ đang trên bàn bay ra từ ghế người đánh, bài trên tay mình xếp quạt ở đáy, nút
  * Gợi ý · Bỏ lượt · "Đánh · <bộ>". Chặt có chớp + chữ đóng dấu; hết ván có màn kết thúc đè lên bàn.
- * Cả 3 bố cục là chiếu nỉ xanh viền gỗ nguyên khối (bản thiết kế). Rộng — bàn 788 × 760, đối thủ hộp kính trái / trên / phải,
+ * Cả các bố cục là chiếu cói trên phản gỗ (`Chieu`, 2026-12-05 — thay nỉ xanh). Rộng — bàn 788 × 760, đối thủ hộp kính trái / trên / phải,
  * quạt bài xoè cong, hàng [Bỏ lượt][Đánh][Gợi ý] + dòng trạng thái DƯỚI bàn; khung
- * hẹp hơn 560px (điện thoại dọc) — bàn 374 × 480, đối thủ một hàng trên cùng, nút xuống dưới bàn. Co bằng useFit.
- * `land` (khung xoay ngang của GameRoom) — 844 × 390: đối thủ thẻ ngang, quạt bài giữa đáy, nút + xin thua cột phải.
+ * hẹp hơn 560px (điện thoại dọc) — bàn 374 × 480, đối thủ một hàng trên cùng, nút xuống dưới bàn. Co bằng useFit; hai
+ * cỡ trên là cỡ tối thiểu — ô bàn còn dư chiều nào thì mặt bàn nới ra chiều đó cho kín ô (wideAt / narrowAt).
+ * `land` (khung xoay ngang LandFrame) — 844 × 390: đối thủ thẻ ngang, quạt bài giữa đáy, nút + xin thua cột phải;
+ * `land="side"` (đang mở tấm Phòng chơi, bàn bị đẩy sang trái) — 544 × 390, mình dời lên trên quạt bài, cột nút hẹp.
  *
  * Bài trên tay KHÔNG có trong state (docs/GAMES.md §5.2): nạp riêng từ game_hands (RLS: đang chơi chỉ trả tay mình,
  * hết ván trả mọi tay), bài còn lại = bài chia − các lá đã ra bàn (`state.gone`). Luật ở lib/games/tienlen.js; server
@@ -27,30 +29,63 @@ import { t } from '#i18n'
 
 // `cy` tâm mặt bàn, `pos` tâm từng chỗ ngồi (lá chia / lá đánh bay từ đó), `pill` / `free` / `auto` chữ trên / dưới mặt bàn.
 // Bàn rộng = bản thiết kế "Tiến lên · máy tính": cả chiếu 788 × 760, đối thủ hộp kính (`at`), quạt bài xoè cong (`fan`).
+// `rim` = bề dày khung phản gỗ quanh chiếu, `mat` = [viền vải, ba dải hoa văn (khoảng cách tới mép chiếu), cỡ ô hoa giữa].
 const WIDE = {
-  w: 788, h: 760, rim: 10, radius: 34, cy: 320, pos: { left: [98, 300], top: [394, 86], right: [690, 300], me: [394, 640] },
+  w: 788, h: 760, rim: 14, radius: 22, mat: [7, 18, 25, 36, 300], cy: 320, pos: { left: [98, 300], top: [394, 86], right: [690, 300], me: [394, 640] },
   seat: 34, me: 32, hand: [74, 104], pile: [56, 78], gap: [30, 22], pill: 58, auto: 92,
   at: { top: { left: 394, top: 22, transform: 'translateX(-50%)' }, left: { left: 26, top: 230 }, right: { right: 26, top: 230 } },
   fan: { x: 38, top: 568, W: 712, max: 58, gap: 12, da: 2.2, drop: 0.55, y0: 40, lift: 22 },
 }
 const NARROW = {
-  w: 374, h: 480, rim: 6, radius: 24, cy: 215, pos: { left: [62, 62], top: [187, 62], right: [312, 62], me: [187, 430] },
+  w: 374, h: 480, rim: 9, radius: 16, mat: [5, 12, 17, 26, 190], cy: 215, pos: { left: [62, 62], top: [187, 62], right: [312, 62], me: [187, 430] },
   seat: 30, ow: 116, me: 36, hand: [52, 74], pile: [44, 62], gap: [22, 18], pill: 56, auto: 80,
 }
 // Điện thoại xoay ngang (bản "Tiến lên · điện thoại xoay ngang"): 844 × 390 — đối thủ trên / hai bên dạng thẻ ngang (`at`),
 // mình góc trái dưới, quạt bài một hàng giữa đáy (`handX` / `handW`), nút cột phải.
 const LAND = {
-  w: 844, h: 390, rim: 6, radius: 18, cy: 176, pos: { left: [84, 120], top: [422, 52], right: [760, 120], me: [422, 330] },
-  seat: 28, ow: 150, me: 28, hand: [52, 73], pile: [40, 56], gap: [22, 18], pill: 42, auto: 64, handX: 168, handW: 470,
+  w: 844, h: 390, rim: 8, radius: 18, mat: [5, 12, 17, 26, 210], cy: 176, pos: { left: [84, 120], top: [422, 52], right: [760, 120], me: [422, 330] },
+  seat: 28, ow: 150, me: 28, hand: [52, 73], pile: [40, 56], gap: [22, 18], pill: 42, auto: 64, handX: 168, handW: 470, col: 176,
   at: { left: { left: 12, top: 96 }, top: { left: 422, top: 30, transform: 'translateX(-50%)' }, right: { right: 12, top: 96 } },
+}
+// Màn ngang đang mở tấm Phòng chơi (bản "Xoay ngang · Phòng chơi", 2026-12-05): tấm chiếm 300px bên phải, bàn co còn
+// 544 × 390 (`land="side"`) — mình dời lên trên quạt bài (`meUp`), quạt bài trải từ mép trái, cột nút hẹp lại.
+const LAND_SIDE = {
+  ...LAND, w: 544, handX: 8, handW: 388, col: 128, meUp: 100,
+  pos: { left: [84, 120], top: [272, 52], right: [460, 120], me: [202, 330] },
+  at: { left: { left: 12, top: 96 }, top: { left: 272, top: 30, transform: 'translateX(-50%)' }, right: { right: 12, top: 96 } },
 }
 const LAY = { 2: ['top'], 3: ['left', 'right'], 4: ['left', 'top', 'right'] }
 
-// Mặt bàn nỉ + lá bài: "vật" có màu riêng, giữ nguyên ở cả sáng / tối (DESIGN.md §2.4). Quanh bàn vẫn dùng token.
-// Chiếu nỉ xanh viền gỗ (cả 3 bản thiết kế): "vật" có màu riêng, giữ nguyên ở sáng / tối (DESIGN.md §2.4).
+// Bàn tràn khung (2026-12-05): bàn rộng / hẹp vẽ theo cỡ thật của ô bàn (W × H, đơn vị thiết kế) — `k` chỉ co cho vừa,
+// phần ô bàn còn dư nới rộng chính mặt bàn: ghế trên / hai bên bám mép, khu bài của mình (`meTop`, quạt) bám đáy,
+// giữa bàn nằm giữa khoảng trống. Không còn dải trống quanh bàn. Màn ngang giữ 844 × 390 (khung GameRoom đã đúng tỉ lệ).
+function wideAt(W, H) {
+  const dy = H - WIDE.h
+  return {
+    ...WIDE, w: W, h: H, cy: WIDE.cy + dy / 2, meTop: 532 + dy,
+    pos: { left: [98, 300 + dy / 2], top: [W / 2, 86], right: [W - 98, 300 + dy / 2], me: [W / 2, 640 + dy] },
+    at: { top: { left: W / 2, top: 22, transform: 'translateX(-50%)' }, left: { left: 26, top: 230 + dy / 2 }, right: { right: 26, top: 230 + dy / 2 } },
+    fan: { ...WIDE.fan, x: (W - WIDE.fan.W) / 2, top: WIDE.fan.top + dy },
+  }
+}
+function narrowAt(W, H) {
+  const dy = H - NARROW.h
+  return { ...NARROW, w: W, h: H, cy: NARROW.cy + dy / 2, meTop: 318 + dy, pos: { left: [62, 62], top: [W / 2, 62], right: [W - 62, 62], me: [W / 2, 430 + dy] } }
+}
+
+// Mặt bàn + lá bài: "vật" có màu riêng, giữ nguyên ở cả sáng / tối (DESIGN.md §2.4). Quanh bàn vẫn dùng token.
+// Chiếu cói trên phản gỗ (bản "Tiến lên · chiếu cói", 2026-12-05, thay nỉ xanh): nền cói vàng rơm, sợi ngang dệt dày + sợi
+// đay dọc thưa, viền vải đỏ may chỉ, ba dải hoa văn đỏ / xanh quanh mép, ô hoa thoi dệt bậc thang ở giữa.
 const TL = {
-  table: 'radial-gradient(ellipse 60% 45% at 50% 45%, rgba(240,183,92,.16), transparent 70%), radial-gradient(ellipse at 50% 50%, #1b5e4a 0%, #124536 55%, #0b2c24 100%)',
-  rim: (r) => `0 40px 90px -30px rgba(0,0,0,.95), inset 0 0 0 ${r}px #5a3a1c, inset 0 0 0 ${r + 3}px #c99a2e, inset 0 0 80px rgba(0,0,0,.55)`,
+  wood: 'linear-gradient(180deg, #7a4f2a 0%, #5a3a1c 48%, #3f2712 100%)',
+  shade: '0 40px 90px -30px rgba(0,0,0,.95), inset 0 2px 0 rgba(255,255,255,.14), inset 0 -3px 0 rgba(0,0,0,.35)',
+  mat: 'radial-gradient(ellipse 70% 55% at 50% 45%, rgba(255,244,214,.38), transparent 70%), repeating-linear-gradient(90deg, rgba(110,72,28,.2) 0 1px, transparent 1px 13px), repeating-linear-gradient(0deg, rgba(255,248,225,.22) 0 1.5px, rgba(120,82,36,.17) 1.5px 2.5px, transparent 2.5px 4px), linear-gradient(180deg, #DCC189, #CBAA6A)',
+  weave: 'repeating-linear-gradient(0deg, rgba(255,248,225,.16) 0 1.5px, transparent 1.5px 4px)',
+  binding: '#7E2A20',
+  dyeRed: '#A3352B',
+  dyeGreen: '#2E6B4A',
+  onMat: '#3A2512', // chữ nằm thẳng trên chiếu
+  onMatTeal: '#0B5F5A',
   glass: 'rgba(10,16,30,.66)',
   line: 'rgba(255,255,255,.12)',
   ink: '#E9EFF7',
@@ -60,6 +95,43 @@ const TL = {
   gold: '#ffd27a',
   teal: '#2FCCC3',
   hot: '#f87171',
+}
+
+// Hoa văn dệt: sợi cói nhuộm đi theo ô dệt nên nét chéo thành bậc thang — hình thoi bậc, tâm (0, 0), bán kính r, bậc st.
+function stepDiamond(r, st) {
+  const q = []
+  for (let x = 0, y = -r; x < r - 0.01; x += st, y += st) q.push([x, y], [x + st, y])
+  q.push([r, 0])
+  const right = [...q, ...q.slice(0, -1).reverse().map(([x, y]) => [x, -y])]
+  const all = [...right, ...right.slice(1, -1).reverse().map(([x, y]) => [-x, y])]
+  return 'M' + all.map((p) => p.map((v) => +v.toFixed(1)).join(' ')).join('L') + 'Z'
+}
+// Ô hoa giữa chiếu (khung -130..130): viền thoi đỏ, viền thoi xanh, bốn cánh đỏ, nhuỵ xanh.
+const MEDAL = [
+  { d: stepDiamond(120, 10), fill: 'none', stroke: TL.dyeRed, strokeOpacity: 0.62, strokeWidth: 7 },
+  { d: stepDiamond(98, 7), fill: 'none', stroke: TL.dyeGreen, strokeOpacity: 0.55, strokeWidth: 4 },
+  ...[[0, -50], [50, 0], [0, 50], [-50, 0]].map(([x, y]) => ({ d: stepDiamond(26, 6.5), transform: `translate(${x} ${y})`, fill: TL.dyeRed, fillOpacity: 0.55 })),
+  { d: stepDiamond(18, 6), fill: TL.dyeGreen, fillOpacity: 0.6 },
+]
+
+/** Mặt chiếu cói nằm trong khung phản (cách mép `L.rim`): viền vải + chỉ may, ba dải hoa văn, ô hoa giữa tại (cx, cy). */
+function Chieu({ L, cx, cy }) {
+  const [bind, a, b, c, m] = L.mat
+  return (
+    <div aria-hidden="true" style={{
+      position: 'absolute', inset: L.rim, borderRadius: 6, overflow: 'hidden', pointerEvents: 'none', background: TL.mat,
+      boxShadow: `inset 0 0 0 ${bind}px ${TL.binding}, inset 0 0 0 ${bind + 1}px rgba(0,0,0,.25), inset 0 0 60px rgba(70,40,10,.4)`,
+    }}>
+      <div style={{ position: 'absolute', inset: Math.round(bind / 2), border: '1px dashed rgba(255,222,170,.55)', borderRadius: 4 }} />
+      <div style={{ position: 'absolute', inset: a, border: '3px solid rgba(163,53,43,.72)' }} />
+      <div style={{ position: 'absolute', inset: b, border: '7px solid transparent', borderImage: 'repeating-linear-gradient(45deg, rgba(46,107,74,.62) 0 3px, transparent 3px 7px) 7' }} />
+      <div style={{ position: 'absolute', inset: c, border: '2px solid rgba(163,53,43,.6)' }} />
+      <svg viewBox="-130 -130 260 260" width={m} height={m} style={{ position: 'absolute', left: cx - L.rim - m / 2, top: cy - L.rim - m / 2 }}>
+        {MEDAL.map((p, i) => <path key={i} {...p} />)}
+      </svg>
+      <div style={{ position: 'absolute', inset: 0, background: TL.weave }} />
+    </div>
+  )
 }
 
 const side = (seat) => t('games.tienlen.mark' + seat)
@@ -89,12 +161,17 @@ function useNow(on) {
 
 export default function TienLenBoard({ state, mySeat, onMove, roomId, result, players, names, stake = 0, actions, overActions, note, bubbles, land, hands: given }) {
   const { a, db } = useApp()
-  const [ref, , box] = useFit(land ? LAND.w : WIDE.w)
+  // `land` (khung xoay ngang — LandFrame): cỡ chữ gọn như bản hẹp, toạ độ riêng (LAND), nút nằm trong bàn;
+  // `land === 'side'` = đang mở tấm Phòng chơi bên phải, bàn co còn 544 × 390 (LAND_SIDE).
+  const LA = land === 'side' ? LAND_SIDE : LAND
+  const [ref, , box] = useFit(land ? LA.w : WIDE.w)
   // Khung hẹp hơn ~560px thì đổi sang bàn hẹp — co bàn rộng xuống đó thì lá trên tay không bấm nổi.
-  // `land` (khung xoay ngang của GameRoom): cỡ chữ gọn như bản hẹp, toạ độ riêng (LAND), nút nằm trong bàn.
   const narrow = land || box.w < 560
-  const L = land ? LAND : narrow ? NARROW : WIDE
-  const k = fitOf(box, L.w, L.h) // co theo chiều chật hơn của ô bàn — màn chơi không cuộn
+  const B = land ? LA : narrow ? NARROW : WIDE
+  const k = fitOf(box, B.w, B.h) // co theo chiều chật hơn của ô bàn — màn chơi không cuộn
+  // Chiều còn dư thì nới mặt bàn cho kín ô (wideAt / narrowAt); chưa đo được chiều cao thì giữ cỡ thiết kế.
+  const L = land || !box.h ? B
+    : (narrow ? narrowAt : wideAt)(Math.max(B.w, Math.floor(box.w / k)), Math.max(B.h, Math.floor(box.h / k)))
   const { w: DW, h: DH, cy: CY, pos: POS } = L
   const [dealt, setDealt] = useState(null) // { roomId, hands: { [seat]: cards } } | { roomId, failed }
   const [tries, setTries] = useState(0)
@@ -221,14 +298,7 @@ export default function TienLenBoard({ state, mySeat, onMove, roomId, result, pl
   const posOf = (seat) => POS[slotOf(seat)] || POS.top
   const scores = (result || tl.result(state))?.scores
 
-  // ── Nút Đánh: tên bộ đang chọn, hoặc lý do chưa đánh được. ──
-  let playLabel = t('games.tienlen.play')
-  if (sel.length) {
-    playLabel = err === 'games.err.badCombo' ? t('games.tienlen.btnBad')
-      : err === 'games.err.tooLow' ? t('games.tienlen.btnLow')
-        : err ? t('games.tienlen.play')
-          : t('games.tienlen.playAs', { combo: comboName(sel, state.bac) })
-  }
+  // Nút Đánh chỉ ghi "Đánh" (2026-12-06: nút ít chữ) — chọn sai thì nút mờ, lý do hiện ở dòng trạng thái.
   const canPlay = !!move && !err
   const canPass = myTurn && !!table
 
@@ -241,7 +311,7 @@ export default function TienLenBoard({ state, mySeat, onMove, roomId, result, pl
   else if (over) status = t('games.tienlen.overState')
   else if (!seated) status = t('games.spectating')
   else if (state.out[mySeat]) status = state.order.includes(mySeat) ? t('games.tienlen.youPlaced', { place: placeOf(state.order.indexOf(mySeat), n) }) : t('games.tienlen.out')
-  else if (myTurn && sel.length && err && err !== 'games.err.badCombo' && err !== 'games.err.tooLow') { status = t(err); statusC = C.gold }
+  else if (myTurn && sel.length && err) { status = t(err); statusC = C.gold }
   else if (hintNone === state.ply && myTurn) { status = t('games.tienlen.noHint'); statusC = C.gold }
   else if (myTurn) { status = secs != null ? t('games.tienlen.myTurnClock', { n: secs }) : t('games.tienlen.myTurn'); statusC = low ? C.red : C.teal }
   else if (state.passed[mySeat]) status = t('games.tienlen.youPassed')
@@ -328,7 +398,7 @@ export default function TienLenBoard({ state, mySeat, onMove, roomId, result, pl
         padding: land ? '10px 12px' : '0 18px', font: `800 ${land ? 14 : 15}px/1.15 var(--font-sans)`, transition: 'all .2s',
         ...(canPlay ? { boxShadow: '0 5px 0 ' + G.tealA(0.55) + ', 0 10px 30px -6px ' + G.tealA(0.7) }
           : { background: G.inset, color: sel.length ? G.goldHi : G.muted, border: '1.5px solid ' + G.line, cursor: 'not-allowed' }),
-      }}>{playLabel}</button>
+      }}>{t('games.tienlen.play')}</button>
       {!land && hintBtn}
     </div>
   )
@@ -376,14 +446,15 @@ export default function TienLenBoard({ state, mySeat, onMove, roomId, result, pl
       <div style={{ width: DW * k, height: DH * k, position: 'relative' }}>
         <div style={{
           width: DW, height: DH, transform: `scale(${k})`, transformOrigin: '0 0', position: 'relative', overflow: 'hidden', borderRadius: L.radius,
-          background: TL.table, boxShadow: TL.rim(L.rim), color: TL.ink, userSelect: 'none', touchAction: 'manipulation',
+          background: TL.wood, boxShadow: TL.shade, color: TL.ink, userSelect: 'none', touchAction: 'manipulation',
         }}>
+          <Chieu L={L} cx={DW / 2} cy={CY} />
           {/* Giữa chiếu: chưa có bộ thì ô "Vòng mới" viền đứt (bản thiết kế), lời nhắc nằm dưới ô như dòng bộ trên bàn. */}
           {!table && state.started && !over && (
-            <span style={{ position: 'absolute', left: DW / 2, top: CY, transform: 'translate(-50%, -50%)', width: narrow ? 64 : 86, height: narrow ? 58 : 78, display: 'grid', placeItems: 'center', padding: 4, borderRadius: 10, border: '2px dashed rgba(240,183,92,.35)', font: '600 11px/1.2 var(--font-sans)', color: 'rgba(240,183,92,.7)', textAlign: 'center' }}>{t('games.tienlen.newRound')}</span>
+            <span style={{ position: 'absolute', left: DW / 2, top: CY, transform: 'translate(-50%, -50%)', width: narrow ? 64 : 86, height: narrow ? 58 : 78, display: 'grid', placeItems: 'center', padding: 4, borderRadius: 10, border: '2px dashed rgba(126,42,32,.5)', background: 'rgba(255,244,214,.35)', font: '700 11px/1.2 var(--font-sans)', color: TL.binding, textAlign: 'center' }}>{t('games.tienlen.newRound')}</span>
           )}
           {center && <span style={{ position: 'absolute', left: DW / 2, top: CY + L.pill, transform: 'translateX(-50%)', maxWidth: DW - (narrow ? 80 : 240), padding: '6px 14px', borderRadius: 99, background: TL.pill, border: '1px solid rgba(240,183,92,.4)', font: `700 ${narrow ? 12.5 : 13.5}px/1.35 var(--font-sans)`, color: TL.goldHi, textAlign: 'center', zIndex: 3 }}>{center}</span>}
-          {state.bac && <span style={{ position: 'absolute', ...(land ? { left: 12, top: 46 } : narrow ? { right: 12, top: 330 } : { left: 20, top: 18 }), padding: '5px 11px', borderRadius: 99, background: TL.pill, border: '1px solid ' + TL.line, font: '600 12px/1 var(--font-sans)', color: TL.sub }}>{t('games.tienlen.variantOpt.bac')}</span>}
+          {state.bac && <span style={{ position: 'absolute', ...(land ? { left: 12, top: 46 } : narrow ? { right: 12, top: L.meTop + 12 } : { left: 20, top: 18 }), padding: '5px 11px', borderRadius: 99, background: TL.pill, border: '1px solid ' + TL.line, font: '600 12px/1 var(--font-sans)', color: TL.sub }}>{t('games.tienlen.variantOpt.bac')}</span>}
 
           <div data-game-fx style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
             {pile}
@@ -396,8 +467,8 @@ export default function TienLenBoard({ state, mySeat, onMove, roomId, result, pl
               {state.pot && <span style={{ color: TL.gold }}>{t('games.tienlen.potShort', { n: state.pot.amount })}</span>}
             </span>
           )}
-          {freeNote && <span style={{ position: 'absolute', left: DW / 2, top: CY + L.pill, transform: 'translateX(-50%)', padding: '5px 12px', borderRadius: 99, background: 'rgba(45,212,191,.14)', border: '1px solid rgba(45,212,191,.45)', font: '700 12.5px/1.2 var(--font-sans)', color: TL.teal, whiteSpace: 'nowrap', zIndex: 3 }}>{freeNote}</span>}
-          {last?.timeout && !over && <span style={{ position: 'absolute', left: DW / 2, top: CY + L.auto, transform: 'translateX(-50%)', font: '600 12px/1.2 var(--font-sans)', color: TL.sub, whiteSpace: 'nowrap', zIndex: 3 }}>{t('games.tienlen.autoMove', { name: who(last.seat) })}</span>}
+          {freeNote && <span style={{ position: 'absolute', left: DW / 2, top: CY + L.pill, transform: 'translateX(-50%)', padding: '5px 12px', borderRadius: 99, background: TL.pill, border: '1px solid rgba(45,212,191,.45)', font: '700 12.5px/1.2 var(--font-sans)', color: TL.teal, whiteSpace: 'nowrap', zIndex: 3 }}>{freeNote}</span>}
+          {last?.timeout && !over && <span style={{ position: 'absolute', left: DW / 2, top: CY + L.auto, transform: 'translateX(-50%)', font: '600 12px/1.2 var(--font-sans)', color: TL.onMat, whiteSpace: 'nowrap', zIndex: 3 }}>{t('games.tienlen.autoMove', { name: who(last.seat) })}</span>}
 
           {/* Đối thủ: hộp kính (ảnh · tên / số lá + nhãn); bàn rộng thêm hàng lá úp như bản thiết kế. */}
           {Array.from({ length: n }, (_, s) => s).filter((s) => s !== base).map((s) => {
@@ -434,9 +505,12 @@ export default function TienLenBoard({ state, mySeat, onMove, roomId, result, pl
             )
           })}
 
-          {/* Mình (bàn hẹp / ngang): ảnh · tên · trạng thái */}
+          {/* Mình (bàn hẹp / ngang): ảnh · tên · trạng thái — hộp kính như ghế đối thủ (chữ sáng đọc được trên chiếu). */}
           {narrow && (
-          <div style={{ position: 'absolute', ...(land ? { left: 12, bottom: 12, gap: 8, width: 150 } : { left: 12, top: 318, gap: 10, maxWidth: 260 }), display: 'flex', alignItems: 'center', zIndex: 4 }} aria-live="polite">
+          <div style={{
+            position: 'absolute', ...(land ? { left: 12, bottom: L.meUp ?? 12, gap: 8, width: 150 } : { left: 12, top: L.meTop, gap: 10, maxWidth: 260 }),
+            display: 'flex', alignItems: 'center', zIndex: 4, boxSizing: 'border-box', padding: '6px 10px 6px 6px', borderRadius: 14, background: TL.glass, border: '1px solid ' + TL.line,
+          }} aria-live="polite">
             <Seat name={memberOf(base)?.name || nameOf(base)} src={memberOf(base)?.avatarUrl} size={L.me} active={state.started && !over && state.turn === base} pct={pct} low={low} bubble={bubbles?.[base]} up />
             <div style={{ display: 'grid', gap: 2, minWidth: 0 }}>
               <span style={{ font: '700 14px/1.2 var(--font-sans)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -451,12 +525,12 @@ export default function TienLenBoard({ state, mySeat, onMove, roomId, result, pl
           )}
           {/* Mình (bàn rộng, bản thiết kế): hàng ảnh · tên · số lá · nhãn ngay trên quạt bài, nút Bỏ chọn bên phải. */}
           {!narrow && (
-            <div style={{ position: 'absolute', left: 38, right: 38, top: 532, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, zIndex: 6 }}>
+            <div style={{ position: 'absolute', left: F.x, right: F.x, top: L.meTop, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, zIndex: 6 }}>
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, whiteSpace: 'nowrap' }}>
                 {state.order[0] === base && <span style={{ position: 'absolute', left: L.me / 2, top: 0 }}>{crown}</span>}
                 <Seat name={memberOf(base)?.name || nameOf(base)} src={memberOf(base)?.avatarUrl} size={L.me} active={state.started && !over && state.turn === base} pct={pct} low={low} bubble={bubbles?.[base]} up />
-                <span style={{ font: '700 14px/1.2 var(--font-sans)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {nameOf(base)}{seated && <span style={{ fontWeight: 500, fontSize: 11, color: TL.teal }}> {t('games.wait.youTag')}</span>}
+                <span style={{ font: '700 14px/1.2 var(--font-sans)', overflow: 'hidden', textOverflow: 'ellipsis', color: TL.onMat }}>
+                  {nameOf(base)}{seated && <span style={{ fontWeight: 600, fontSize: 11, color: TL.onMatTeal }}> {t('games.wait.youTag')}</span>}
                 </span>
                 <span style={{ padding: '1px 8px', borderRadius: 99, background: TL.pill, font: '400 11.5px/1.5 var(--font-mono)', color: TL.sub }}>{t('games.tienlen.nCards', { n: seated ? hand.length : state.counts[base] ?? 0 })}</span>
                 {myTag && <span style={{ padding: '1px 8px', borderRadius: 99, font: '800 11px/1.5 var(--font-sans)', background: TAG[myTag[1]][0], color: TAG[myTag[1]][1] }}>{myTag[0]}</span>}
@@ -470,7 +544,7 @@ export default function TienLenBoard({ state, mySeat, onMove, roomId, result, pl
 
           {/* Nút (màn ngang) */}
           {land && (controls || actionRow) && (
-            <div style={{ position: 'absolute', right: 12, bottom: 12, width: 176, display: 'grid', gap: 7, zIndex: 6 }}>
+            <div style={{ position: 'absolute', right: 12, bottom: 12, width: L.col, display: 'grid', gap: 7, zIndex: 6 }}>
               {controls}
               {actionRow}
             </div>
@@ -559,7 +633,7 @@ export default function TienLenBoard({ state, mySeat, onMove, roomId, result, pl
       {/* Dưới bàn (bản thiết kế): nút đi bài · hàng nút phụ (Ván mới · Xin thua…). Bàn rộng: lượt / giờ đã hiện ở vòng sáng
           quanh ảnh, dưới bàn chỉ còn báo lỗi bộ bài chọn (khi có). */}
       {!land && (
-        <div style={{ width: '100%', maxWidth: Math.max(DW * k, 320), margin: '0 auto', display: 'grid', gap: 8, gridTemplateColumns: 'minmax(0, 1fr)', flexShrink: 0 }}>
+        <div style={{ width: '100%', maxWidth: Math.max(Math.min(DW, WIDE.w) * k, 320), margin: '0 auto', display: 'grid', gap: 8, gridTemplateColumns: 'minmax(0, 1fr)', flexShrink: 0 }}>
           {!narrow && <span aria-live="polite" style={{ minHeight: 18, font: '700 12.5px/1.4 var(--font-sans)', color: statusC, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{statusC === C.gold ? status : ''}</span>}
           {controls}
           {actionRow}

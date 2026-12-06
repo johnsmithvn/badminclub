@@ -103,7 +103,8 @@ export default function ChessStage({ sk, box, top, bottom, turnTop, turnBottom, 
           }}>
             {sk.gem !== false && <>{gem({ left: -9, top: -9 })}{gem({ right: -9, top: -9 })}{gem({ left: -9, bottom: -9 })}{gem({ right: -9, bottom: -9 })}</>}
             <div style={{ position: 'relative', width: box.w, height: box.h, userSelect: 'none', touchAction: 'manipulation' }}>
-              {children}
+              {/* Gói bàn vào một lớp riêng (isolation): zIndex của quân trong bàn (Cờ gánh tới 55) không vượt được màn kết thúc. */}
+              <div style={{ position: 'absolute', inset: 0, isolation: 'isolate' }}>{children}</div>
               {over && !hidden && (
                 <div style={{ position: 'absolute', inset: 0, zIndex: 20, borderRadius: box.radius, background: 'rgba(5,6,16,.74)', backdropFilter: 'blur(3px)', animation: overDelay ? `chOverIn .4s ease-out ${overDelay}s both` : undefined, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
                   <div style={{ font: 'italic 700 50px/1.1 var(--font-display)', color: sk.acc, textShadow: '0 0 30px ' + sk.acc }}>{over.title}</div>
