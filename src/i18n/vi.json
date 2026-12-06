@@ -6543,10 +6543,11 @@
       "side1": "Quân trắng",
       "pieces": "quân",
       "boardAria": "Bàn cờ lật 8 × 8 ô",
-      "cellAria": "Đặt quân ở hàng {{r}} cột {{c}}, lật {{n}} quân",
+      "cellAria": "Đặt quân ở ô {{cell}}, lật {{n}} quân",
       "pickHint": "Chạm một ô có chấm để đặt quân",
       "skipped": "{{side}} không còn nước đi nên mất lượt",
-      "howto": "Bàn 8 × 8 ô, bốn quân xếp chéo màu ở giữa. Quân đen đi trước.\nMỗi lượt đặt một quân vào ô trống sao cho kẹp được ít nhất một hàng quân đối phương — ngang, dọc hoặc chéo — giữa quân mới và một quân của mình.\nMọi hàng bị kẹp đều lật sang màu của bạn, một nước có thể lật nhiều hàng cùng lúc. Ô đặt được có chấm nhỏ.\nKhông có ô nào kẹp được thì mất lượt, đối phương đi tiếp.\nĐầy bàn hoặc cả hai không còn nước đi thì hết ván: bên nhiều quân hơn thắng, bằng nhau là hoà. Góc bàn không bao giờ bị lật lại, nên giành được góc thường có lợi."
+      "timeUp": "{{side}} hết giờ — thua",
+      "howto": "Bàn 8 × 8 ô, bốn quân xếp chéo màu ở giữa. Quân đen đi trước.\nMỗi lượt đặt một quân vào ô trống sao cho kẹp được ít nhất một hàng quân đối phương — ngang, dọc hoặc chéo — giữa quân mới và một quân của mình.\nMọi hàng bị kẹp đều lật sang màu của bạn, một nước có thể lật nhiều hàng cùng lúc. Ô đặt được có chấm nhỏ.\nKhông có ô nào kẹp được thì mất lượt, đối phương đi tiếp.\nĐầy bàn hoặc cả hai không còn nước đi thì hết ván: bên nhiều quân hơn thắng, bằng nhau là hoà. Góc bàn không bao giờ bị lật lại, nên giành được góc thường có lợi.\nĐồng hồ (chủ phòng chọn 5, 10, 15 phút mỗi bên hoặc không giới hạn): mỗi nước đi được cộng 5 giây; ai hết giờ trước là thua, dù đang nhiều quân hơn."
     },
     "chamo": {
       "name": "Chấm ô",

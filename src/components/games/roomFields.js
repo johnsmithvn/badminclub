@@ -9,7 +9,7 @@ import { LAPS as BAUCUA_LAPS, TIMES as BAUCUA_TIMES } from '#lib/games/baucua.js
 import { TIMES as LOTO_TIMES } from '#lib/games/loto.js'
 import { LAPS as XIDACH_LAPS, TIMES as XIDACH_TIMES } from '#lib/games/xidach.js'
 import { QUANS as OQ_QUANS, ROWS as OQ_ROWS, STONES as OQ_STONES, TIMES as OQ_TIMES } from '#lib/games/oanquan.js'
-import { CLOCKS } from '#lib/games/chessClock.js'
+import { CLOCK_GAMES, CLOCKS } from '#lib/games/chessClock.js'
 import { t } from '#i18n'
 import cfg from '#config/app.js'
 
@@ -21,7 +21,6 @@ import cfg from '#config/app.js'
 const TIME_OPTS = { baucua: BAUCUA_TIMES, loto: LOTO_TIMES, xidach: XIDACH_TIMES, oanquan: OQ_TIMES, tienlen: TIENLEN_TIMES, xo: XO_TIMES }
 const LAP_OPTS = { baucua: BAUCUA_LAPS, xidach: XIDACH_LAPS }
 const MASOI_CUSTOM = [WOLF, WOLF, SEER, GUARD, WITCH]
-const CHESS = ['covua', 'cotuong']
 
 const sel = (key, label, value, options, set, hint) => ({ type: 'select', key, label, value: String(value), options, set, hint })
 const sw = (key, label, value, set, hint) => ({ type: 'switch', key, label, value: !!value, set, hint })
@@ -52,7 +51,7 @@ export function fieldsOf(gameId, opts, set) {
   if (gameId === 'covay') {
     f.push(sel('size', t('games.covay.size'), opts.size, COVAY_SIZES.map((n) => ({ value: String(n), label: t('games.covay.sizeOpt.' + n) })), num('size')))
   }
-  if (CHESS.includes(gameId)) {
+  if (CLOCK_GAMES.includes(gameId)) {
     f.push(sel('clock', t('games.clock'), opts.clock || 0, nums([0, ...CLOCKS], (n) => (n ? t('games.clockOpt', { n }) : t('games.clockNone'))), num('clock'), t('games.clockHint')))
   }
   if (gameId === 'noitu') {

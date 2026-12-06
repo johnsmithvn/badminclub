@@ -1,4 +1,5 @@
-// Đồng hồ tổng mỗi bên + xin hoà cho Cờ vua / Cờ tướng (2 người, ghế 0 đi trước). Hàm thuần, dùng chung hai game.
+// Đồng hồ tổng mỗi bên + xin hoà cho Cờ vua / Cờ tướng (2 người, ghế 0 đi trước). Hàm thuần, dùng chung hai game;
+// Cờ lật mượn phần đồng hồ (không xin hoà).
 // Server chép phần đồng hồ ở 0105 (game_chess_mins, game_chess_deadline) — đổi luật thì sửa cả hai.
 //
 // options.clock = 5 | 10 | 15 phút mỗi bên (khác = không đồng hồ). Mỗi nước đã đi được cộng INC_SEC giây.
@@ -9,6 +10,8 @@
 //   { draw: 'offer' | 'accept' | 'decline' } — xin hoà / nhận / từ chối. Nước thường nào cũng xoá lời xin hoà.
 
 export const CLOCKS = [5, 10, 15]
+// Game có đồng hồ tổng (chọn lúc tạo phòng / trong phòng chờ). Cờ lật (0114) dựng hạn riêng vì có mất lượt.
+export const CLOCK_GAMES = ['covua', 'cotuong', 'colat']
 export const INC_SEC = 5
 
 export const clockMins = (o) => (CLOCKS.includes(o?.clock) ? o.clock : 0)

@@ -204,9 +204,10 @@ cân, hiệu ứng, màn kết thúc dùng chung ở `ChessStage.jsx` (`ChessSta
 - **Bàn Bắn tàu** (bản "Bắn tàu", 2026-11-12): cùng ngoại lệ — vùng biển 3 skin chọn được (Hải chiến / Radar / Giấy kẻ ô)
   ở `chessSkins.js` (`SKINS.bantau`, `useSkin('bantau')`, nút `SkinPicker kind="bantau"` nằm trên bàn), tàu 5 loại vẽ SVG
   theo màu skin, nhấn phía mình ngọc `#00B2A9` / phía đối phương cam `#ff7a1a` (hằng `ME` / `FOE` trong `BanTauBoard.jsx`).
-  Thẻ hạm đội, thanh trạng thái, nút quanh biển vẫn dùng token. Hai bố cục theo **bề rộng khung** (`useFit(800)`, không
+  Thẻ hạm đội, thanh trạng thái, nút quanh biển vẫn dùng token. Hai bố cục theo **bề rộng khung** (`useFit(720)`, không
   theo màn hình): rộng — biển đối phương 460 + biển mình 300 + hạm đội; hẹp — một biển + tab Bên kia / Bên mình, chạm ô
-  chọn rồi bấm Bắn. Hiệu ứng `bt*` ở `effects.css`, cỡ theo `cqw` của biển (`container-type: inline-size`).
+  chọn rồi bấm Bắn. Máy tính luôn đủ rộng: cột bàn phòng online ~780px, chơi với máy `BotRoom` cho Bắn tàu cột 960px
+  (game khác không tự vẽ khung vẫn 600px); màn xếp tàu bố cục rộng căn giữa theo chiều dọc. Hiệu ứng `bt*` ở `effects.css`, cỡ theo `cqw` của biển (`container-type: inline-size`).
 - **Bàn Cờ cá ngựa** (bản "Cờ cá ngựa", 2026-11-12): cùng ngoại lệ — bàn chữ thập 15 × 15 (ô 40px, bàn 600 co bằng
   `useFit`), 3 skin (Cổ điển / Đêm sao / Sơn mài) ở `chessSkins.js` (`SKINS.cangua`, nút `SkinPicker kind="cangua"` trên bàn),
   4 màu phe theo skin. Xúc xắc 3D (CSS `preserve-3d`), quân ngựa SVG. Thẻ người chơi, dòng gợi ý, nút Đổ xúc xắc quanh bàn
@@ -229,6 +230,11 @@ cân, hiệu ứng, màn kết thúc dùng chung ở `ChessStage.jsx` (`ChessSta
 - **Bàn Cờ X-O · Bảng phấn** (cùng bản): cùng ngoại lệ, bảng màu `XO` trong `XoBoard.jsx` (khung gỗ, mặt bảng xanh `#2A4B3F`,
   kẻ ô nét phấn hơi cong, X phấn cam / O phấn xanh, máng phấn dưới khung). Bàn lồng: bàn con được đánh viền phấn vàng. Hết ván
   có màn kết thúc phủ mặt bảng (chữ phấn to + nút của phòng + "Xem bàn cờ"). Thanh giờ / chữ dưới bàn dùng token.
+- **Bàn Cờ lật · Bàn quốc tế** (bản "Cờ lật · Bàn quốc tế", 2026-12-06): cùng ngoại lệ, bảng màu `CL` trong `CoLatBoard.jsx`
+  (khung đen in toạ độ a–h / 1–8, nỉ xanh kẻ ô đen, 4 chấm mốc, quân hai mặt — mép dưới lộ màu mặt kia, xem trước nước
+  đi bằng vòng vàng). Bàn SVG phóng to theo ô bàn tới 860px (không chặn ở cỡ thiết kế); chọn bố cục cho bàn to hơn:
+  cột người chơi 240px bên trái (thẻ: quân, tên, số quân, đồng hồ + cán cân đen / trắng) hoặc thanh trên / dưới.
+  Đồng hồ: người tới lượt nền sáng viền ngọc, dưới 20 giây / hết giờ đỏ. Thẻ người chơi dùng token.
 - **Skin "Sinh động" Cờ vua / Cờ tướng** (cùng bản, 2026-11-14): quân là ảnh nhân vật (`CHESS_ART` Mặt Trời / Mặt Trăng,
   `XIANGQI_ART` Đỏ / Đen — `characters.js`), đầu quân nhô lên ô / điểm phía trên (bàn không cắt tràn, ảnh không bắt chuột).
   Cờ vua ô chuyển màu theo hàng (`L` / `D` là hàm); Cờ tướng mặt gỗ + dòng nước sông (`water`). Quân úp Cờ úp vẫn quân

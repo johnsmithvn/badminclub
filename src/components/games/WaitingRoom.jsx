@@ -4,7 +4,7 @@ import { G, btn, card, mono, over } from '#components/games/stage.js'
 import RoomOptions from '#components/games/RoomOptions.jsx'
 import { blockedOf, rulesOf } from '#components/games/roomFields.js'
 import { BOARD_POINTS, buyinsOf, seatRange, stakeOf } from '#lib/games/registry.js'
-import { CLOCKS } from '#lib/games/chessClock.js'
+import { CLOCK_GAMES, CLOCKS } from '#lib/games/chessClock.js'
 import { useMobile } from '#hooks/useMobile.js'
 import { useApp } from '#contexts/AppContext.jsx'
 import { t } from '#i18n'
@@ -17,7 +17,6 @@ import { t } from '#i18n'
 // Luật server: 0105 (game_ready / game_kick / game_set_options; game_start đòi mọi người Sẵn sàng).
 
 const COUNT_MS = 3000
-const CHESS = ['covua', 'cotuong']
 
 /** Toạ độ (%) của ghế thứ k (k = 0 là mình) trong n ghế: 2 người ngồi hai bên, đông hơn thì xếp vòng quanh bàn. */
 const posOf = (k, n, rx, ry) => {
@@ -98,7 +97,7 @@ export default function WaitingRoom({ g, act, busy, nameOf, memberOf, onInvite, 
       locked, opts: ins.map((n) => ({ label: t('games.coins.stakeOpt', { n: n.toLocaleString('vi-VN') }), on: (mine.buyin ?? ins[0]) === n, run: () => act(() => a.gameBuyin(room.id, n)) })),
     })
   }
-  if (CHESS.includes(room.game)) {
+  if (CLOCK_GAMES.includes(room.game)) {
     const cur = room.options.clock || 0
     groups.push({
       label: t('games.clock'), note: isHost ? '' : t('games.wait.hostPicks'), locked: !isHost,

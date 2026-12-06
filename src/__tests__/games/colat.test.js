@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import cl, { CELLS, flipsOf, movesOf, START } from '#lib/games/colat.js'
 import { replay } from '#lib/games/registry.js'
+import { INC_SEC } from '#lib/games/chessClock.js'
 
 /** Bàn vẽ bằng chữ, hàng trên cùng trước: X = ghế 0 (đen, đi trước), O = ghế 1 (trắng), . = trống. */
 const mk = (rows, extra = {}) => ({
@@ -153,16 +154,71 @@ const EMPTY = '........'
   assert.ok(skips > 0, '300 ván không có lần mất lượt nào — bộ thử không phủ được luật mất lượt')
 }
 
-// Server chấm lại bằng SQL (0076: game_colat_result) — gác hai lớp như coganh.test.js:
-// xếp quân trong SQL = JS, và bộ ván mẫu $cl$ trong file kiểm tay 0076 JS chấm phải ra đúng kết quả ghi trong đó
-// (kết quả có cả số quân mỗi bên, nên lật sai một quân là lệch).
+// Đồng hồ tổng (options.clock — chessClock.js). Sai ở đây là xử thua oan người còn giờ, hoặc để người hết giờ đi tiếp.
 {
-  const sql = readFileSync('supabase/migrations/0076_games_colat.sql', 'utf8')
+  const iso = (ms) => ({ at: new Date(ms).toISOString() })
+  assert.equal(cl.setup().clock, null, 'phòng không chọn đồng hồ thì không có đồng hồ')
+  assert.equal(cl.setup({ options: { clock: 7 } }).clock, null, 'chỉ nhận 5 / 10 / 15 phút')
+  const s0 = cl.setup({ options: { clock: 10 } })
+  assert.deepEqual(s0.clock, { left: [600000, 600000], since: null })
+
+  // { start } chỉ hợp lệ ở nước đầu của phòng có đồng hồ; Cờ lật không có xin hoà.
+  assert.equal(cl.validate(cl.setup(), 0, { start: true }), 'games.err.badMove')
+  assert.equal(cl.validate(s0, 0, { start: true }), null)
+  assert.equal(cl.validate(s0, 0, { timeout: true }), 'games.err.badMove', 'đồng hồ chưa chạy thì không báo hết giờ được')
+  assert.equal(cl.validate(s0, 0, { draw: 'offer' }), 'games.err.badMove')
+  const s1 = cl.apply(s0, 0, { start: true }, iso(1000))
+  assert.equal(s1.clock.since, 1000)
+  assert.equal(cl.validate(s1, 0, { start: true }), 'games.err.badMove', 'bắt đầu hai lần')
+
+  // Nước thường: trừ đúng thời gian nghĩ của người đi, cộng 5 giây, giờ chuyển sang người tới lượt.
+  const s2 = cl.apply(s1, 0, { cell: at(2, 3) }, iso(31000))
+  assert.deepEqual(s2.clock, { left: [575000, 600000], since: 31000 })
+  assert.equal(s2.turn, 1)
+
+  // Mất lượt: đối phương không có nước → người vừa đi đi tiếp, giờ của CHÍNH họ chạy tiếp (không trừ người mất lượt).
+  const pass = mk(['XO......', EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, 'XO......'], { clock: { left: [60000, 60000], since: 1000 } })
+  const p1 = cl.apply(pass, 0, { cell: at(0, 2) }, iso(31000))
+  assert.equal(p1.turn, 0, 'trắng hết nước → đen đi tiếp')
+  assert.deepEqual(p1.clock, { left: [35000, 60000], since: 31000 })
+  const p2 = cl.apply(p1, 0, { cell: at(7, 2) }, iso(41000))
+  assert.deepEqual(p2.clock.left, [30000, 60000], 'lượt đi tiếp sau khi đối phương mất lượt vẫn trừ giờ người đi')
+
+  // Hết giờ (máy khách báo): người tới lượt thua dù đang nhiều quân hơn.
+  const ahead = mk(['XXXXXXXX', 'O.......', EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY], { turn: 0, clock: { left: [5000, 60000], since: 0 } })
+  assert.equal(cl.validate(ahead, 1, { timeout: true }), null, 'bên nào cũng báo được — server mới là chỗ kiểm giờ')
+  const t = cl.apply(ahead, 1, { timeout: true }, iso(9000))
+  assert.equal(t.over, true)
+  assert.equal(t.turn, null)
+  assert.deepEqual(cl.result(t), { winners: [1], draw: false, scores: { 0: 8, 1: 1 }, reason: 'time' })
+  assert.equal(cl.validate(t, 1, { timeout: true }), 'games.err.over')
+
+  // Đi khi đã quá giờ: nước không tính, người đi thua.
+  const late = cl.apply(ahead, 0, { cell: at(2, 0) }, iso(6000))
+  assert.equal(late.board[at(2, 0)], null, 'nước đi muộn không được đặt quân')
+  assert.deepEqual(cl.result(late), { winners: [1], draw: false, scores: { 0: 8, 1: 1 }, reason: 'time' })
+  const ok = cl.apply(ahead, 0, { cell: at(2, 0) }, iso(5000))
+  assert.equal(ok.board[at(2, 0)], 0, 'đi đúng lúc vừa hết 0 giây vẫn được tính')
+  assert.notEqual(ok.reason, 'time')
+
+  // Dựng lại từ log (registry.replay đưa `at` của từng dòng vào apply) — như mọi máy trong phòng.
+  const log = [{ seat: 0, move: { start: true }, ...iso(0) }, { seat: 0, move: { cell: at(2, 3) }, ...iso(20000) }, { seat: 1, move: { cell: at(2, 2) }, ...iso(50000) }]
+  const r = replay(cl, { options: { clock: 5 }, seed: 'x', seats: [0, 1] }, log.map((m, k) => ({ ...m, seq: k + 1 })))
+  assert.deepEqual(r.clock, { left: [285000, 275000], since: 50000 })
+}
+
+// Server chấm lại bằng SQL (0114: game_colat_run, thay 0076) — gác hai lớp như coganh.test.js:
+// xếp quân + giây cộng mỗi nước trong SQL = JS, và bộ ván mẫu $cl$ trong file kiểm tay 0076 JS chấm phải ra đúng kết
+// quả ghi trong đó (kết quả có cả số quân mỗi bên, nên lật sai một quân là lệch).
+// ponytail: bộ ván mẫu chưa có ván đồng hồ (cần giờ từng nước trong file kiểm); phần đồng hồ SQL gác bằng đọc code.
+{
+  const sql = readFileSync('supabase/migrations/0114_games_colat_clock.sql', 'utf8')
   for (const seat of [0, 1]) {
     const m = sql.match(new RegExp(`FOREACH i IN ARRAY ARRAY\\[([0-9, ]+)\\] LOOP v_b\\[i \\+ 1\\] := ${seat};`))
-    assert.ok(m, 'không thấy chỗ xếp quân ghế ' + seat + ' trong 0076')
+    assert.ok(m, 'không thấy chỗ xếp quân ghế ' + seat + ' trong 0114')
     assert.deepEqual(sorted(m[1].split(',').map(Number)), sorted(START[seat]), 'xếp quân ghế ' + seat + ' trong SQL khác JS')
   }
+  assert.equal(Number(sql.match(/c_inc\s+CONSTANT numeric := (\d+)/)?.[1]), INC_SEC, 'giây cộng mỗi nước trong 0114 khác chessClock.js')
 
   const check = readFileSync('supabase/manual/0076_games_colat_check.sql', 'utf8').split('$cl$')
   assert.equal(check.length, 3, 'file kiểm 0076 phải có đúng một khối ván mẫu Cờ lật')

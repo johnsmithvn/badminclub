@@ -320,7 +320,7 @@ export default function BotRoom({ gameId }) {
   // Game bài: không có Đi lại (bài nằm ngoài state); Tiến lên / Phỏm có nút Gợi ý riêng trong bàn (chọn sẵn lá).
   // `more`: điện thoại gom vào menu ⋯ (ActionRow) — ngoài hàng chỉ còn Đi lại / Gợi ý, bàn được thêm chỗ.
   const actions = [
-    ...(card ? [] : [{ key: 'undo', icon: 'undo-2', label: t('games.bot.undo'), on: undo, off: !canUndo }]),
+    ...(card || gameId === 'bantau' ? [] : [{ key: 'undo', icon: 'undo-2', label: t('games.bot.undo'), on: undo, off: !canUndo }]),
     ...(OWN_HINT.includes(gameId) ? [] : [{ key: 'hint', icon: 'lightbulb', label: t('games.bot.hint'), on: hint, off: !canMove || hinting, soft: true }]),
     ...(card ? [] : [{ key: 'draw', icon: 'handshake', label: t('games.bot.drawOffer'), on: offerDraw, off: !canMove, more: true }]),
     ...(chess && !isMobile ? [] : [{ key: 'new', icon: 'refresh-cw', label: t('games.bot.newGame'), on: () => restart(), more: true }]),
@@ -433,7 +433,7 @@ export default function BotRoom({ gameId }) {
 
       {/* Màn chơi không cuộn: thân là một hàng cao cố định, ô bàn ăn hết chỗ còn lại, bàn tự co (chessUi.js → useFit). */}
       <div style={{ display: 'grid', gap: 18, flex: 1, minHeight: 0, gridTemplateColumns: chess && !isMobile ? 'minmax(0, 1fr) 320px' : 'minmax(0, 1fr)', gridTemplateRows: 'minmax(0, 1fr)' }}>
-      <div style={{ width: '100%', maxWidth: chess ? undefined : inFrame ? 1280 : 600, justifySelf: 'center', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0, minHeight: 0 }}>
+      <div style={{ width: '100%', maxWidth: chess ? undefined : inFrame ? 1280 : gameId === 'bantau' ? 960 : 600, justifySelf: 'center', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0, minHeight: 0 }}>
         {/* Điện thoại: thẻ Máy và Bạn nằm chung một dải trên bàn (gọn), máy tính: Máy trên bàn, Bạn dưới bàn. */}
         {!inFrame && (isMobile ? <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>{botCard}{youCard}</div> : botCard)}
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>

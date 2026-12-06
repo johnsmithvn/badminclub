@@ -11,7 +11,7 @@ import { CELLS, moveShip, randomFleet, shipCells, SHIPS, SIZE } from '#lib/games
 // Bàn Bắn tàu theo bản thiết kế "Bắn tàu" (2026-11-12): vùng biển 3 skin (Hải chiến / Radar / Giấy kẻ ô — chessSkins.js,
 // nhớ theo máy), tàu vẽ chi tiết 5 loại, hiệu ứng khoá mục tiêu → đạn rơi → nổ (chớp, khói, vòng loang, mảnh bung, chữ
 // Trúng / Chìm, biển rung) hoặc trượt (bọt nước), lửa cháy ở ô trúng, bảng Khai hoả / Lượt của bạn, bảng thắng.
-// Hai bố cục theo bề rộng khung (không theo màn hình — phòng máy hẹp hơn phòng thật):
+// Hai bố cục theo bề rộng khung (không theo màn hình — máy tính, cả phòng online lẫn chơi với máy, đều đủ rộng):
 //   rộng ≥ WIDE: biển đối phương to + biển mình nhỏ + hạm đội hai bên, bấm ô là bắn;
 //   hẹp: một biển + tab Bên kia / Bên mình (tự đổi theo lượt), chạm ô để chọn rồi bấm Bắn.
 // Hiệu ứng suy từ state.last, key theo số nước — không giữ state; vào phòng giữa chừng không diễn lại nước cũ (mountPly).
@@ -20,7 +20,7 @@ import { CELLS, moveShip, randomFleet, shipCells, SHIPS, SIZE } from '#lib/games
 // Xếp tàu: Xếp ngẫu nhiên, hoặc kéo một con tàu sang chỗ khác (bóng tàu hiện chỗ thả, đỏ = không thả được) và chạm vào
 // tàu để xoay ngang / dọc (moveShip ở bantau.js — ra ngoài bàn hay đè tàu khác thì giữ nguyên).
 
-const WIDE = 800
+const WIDE = 720 // bố cục rộng cần 300 (cột hạm đội) + 26 + biển ≥ ~390 — cột bàn phòng online máy tính ~780px
 const SHELL = 750 // ms từ lúc khoá mục tiêu tới lúc đạn chạm biển
 const FILES = 'ABCDEFGHIJ'
 const ME = '#00B2A9' // nhấn phía mình / phía đối phương (bản thiết kế)
@@ -466,7 +466,7 @@ export default function BanTauBoard({ state, mySeat, canMove, onMove, roomId, re
         ]} />
     )
     return (
-      <div ref={box} style={{ ...fillCol, gap: 14, color: G.text }}>
+      <div ref={box} style={{ ...fillCol, gap: 14, color: G.text, ...(wide ? { justifyContent: 'center' } : null) }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}><SkinPicker kind="bantau" /></div>
         <div style={{ display: 'grid', gap: 22, alignItems: 'start', gridTemplateColumns: wide ? 'minmax(0, 1fr) 300px' : 'minmax(0, 1fr)' }}>
           <div style={{ display: 'grid', gap: 14, justifyItems: 'center', gridTemplateColumns: 'minmax(0, 1fr)' }}>
@@ -576,7 +576,7 @@ export default function BanTauBoard({ state, mySeat, canMove, onMove, roomId, re
     )
   }
 
-  // ---------- Bố cục hẹp (điện thoại, phòng máy) ----------
+  // ---------- Bố cục hẹp (điện thoại) ----------
   const side = (seat, ring, alignEnd) => (
     <div style={{
       display: 'flex', alignItems: 'center', gap: 8, padding: '9px 10px', flexDirection: alignEnd ? 'row-reverse' : 'row',

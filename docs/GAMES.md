@@ -1,6 +1,6 @@
 # GAMES.md — Phân hệ Mini-game trong CLB
 
-**Version:** v0.10.0 (Giai đoạn 1 — Caro, Ô ăn quan, Cờ gánh, Cờ lật, Chấm ô; Giai đoạn 2 — Tiến lên, Cờ vua, Cờ tướng, Cờ cá ngựa, Bắn tàu, Domino; Giai đoạn 3 — Bài bịp, Nối từ, Ma sói; 0085 — mất kết nối chỉ xử người ván đang chờ; 0086 — Ma sói: Sói được cắn Sói; 0087 — Ma sói: chủ phòng tự chọn bộ vai; 0088 — Caro bàn X-O 3 × 3; 0089 — Cờ vây; 0090 — Phỏm; 0091 — Bảng xếp hạng game; 0092 — Ba cây; 0093 — Xu ảo; 0094–0098 — Tiến lên miền Bắc, Cờ úp, Bầu cua, Lô tô, Xì dách; 0099–0100 — Nối từ có từ điển; Chơi với máy (§7b); 0108 — Ô ăn quan 3 quan: người rời ván không còn làm kẹt ván; 0109 — Cờ X-O: đồng hồ lượt, hết giờ mất lượt; 0110 — cược điểm mùa; 0111 — một người một phòng; 0112 — Ma sói: chặn sang bước đêm sớm; 0113 — Cờ X-O: chế độ X-O lồng) · **Updated:** 2026-11-16 · **Nhánh:** `feat/games`
+**Version:** v0.10.0 (Giai đoạn 1 — Caro, Ô ăn quan, Cờ gánh, Cờ lật, Chấm ô; Giai đoạn 2 — Tiến lên, Cờ vua, Cờ tướng, Cờ cá ngựa, Bắn tàu, Domino; Giai đoạn 3 — Bài bịp, Nối từ, Ma sói; 0085 — mất kết nối chỉ xử người ván đang chờ; 0086 — Ma sói: Sói được cắn Sói; 0087 — Ma sói: chủ phòng tự chọn bộ vai; 0088 — Caro bàn X-O 3 × 3; 0089 — Cờ vây; 0090 — Phỏm; 0091 — Bảng xếp hạng game; 0092 — Ba cây; 0093 — Xu ảo; 0094–0098 — Tiến lên miền Bắc, Cờ úp, Bầu cua, Lô tô, Xì dách; 0099–0100 — Nối từ có từ điển; Chơi với máy (§7b); 0108 — Ô ăn quan 3 quan: người rời ván không còn làm kẹt ván; 0109 — Cờ X-O: đồng hồ lượt, hết giờ mất lượt; 0110 — cược điểm mùa; 0111 — một người một phòng; 0112 — Ma sói: chặn sang bước đêm sớm; 0113 — Cờ X-O: chế độ X-O lồng; 0114 — Cờ lật: đồng hồ tổng) · **Updated:** 2026-11-16 · **Nhánh:** `feat/games`
 
 Thành viên cùng một CLB mở phòng và chơi game theo lượt với nhau ngay trong app.
 File này chốt **khung chung** trước khi viết game đầu tiên. Mỗi game sau này chỉ cắm vào khung,
@@ -258,7 +258,7 @@ Client tự kiểm luật, server giữ thứ tự (§4). Chống được: đi 
 **Server tự chấm.** Mỗi game có bản chấm `public.game_<id>_result(uuid)` viết bằng plpgsql: dựng lại log
 `game_moves` theo đúng luật của `lib/games/<id>.js`, nước sai bị bỏ qua y như `replay()`, trả
 `{winners, draw}` hoặc NULL (ván chưa xong). Hiện có `game_caro_result` (0074), `game_oanquan_result`
-(0075; 0104 thay bằng bản đọc tuỳ chọn phòng qua `game_oanquan_run`), `game_coganh_result` (0075), `game_colat_result` (0076, kèm hàm phụ `game_colat_flips`). Các hàm đã REVOKE khỏi
+(0075; 0104 thay bằng bản đọc tuỳ chọn phòng qua `game_oanquan_run`), `game_coganh_result` (0075), `game_colat_result` (0076, kèm hàm phụ `game_colat_flips`; 0114 thay bằng bản đọc `game_colat_run`, có đồng hồ). Các hàm đã REVOKE khỏi
 client — chỉ `game_finish` gọi. Cờ lật trả thêm `scores` (số quân mỗi bên) nên ván mẫu gác được cả việc lật đúng từng quân.
 
 `game_finish` (bản 0075) tra **động** `to_regprocedure('public.game_' || game || '_result(uuid)')`:
@@ -751,6 +751,10 @@ bên nhiều quân thắng, bằng nhau thì hoà.
 bản đóng hộp). Bàn 8×8, bốn quân giữa xếp chéo màu, đen đi trước. Đặt quân phải kẹp được ít nhất một hàng quân
 đối phương (8 hướng) giữa quân mới và quân mình → lật mọi hàng bị kẹp. Không có nước thì **tự mất lượt** (không có
 nút "bỏ lượt" — state ghi `last.skipped`), cả hai không đi được thì hết ván, đếm quân.
+**Đồng hồ tổng** (0114): như Cờ vua — `options.clock` = 5 | 10 | 15 phút mỗi bên, +5 giây mỗi nước, `{ start }` /
+`{ timeout }` (`chessClock.js`); hết giờ / đi khi đã quá giờ là thua dù nhiều quân hơn (`result.reason = 'time'`). Không có
+xin hoà. Khác Cờ vua: có mất lượt nên server không dùng `game_chess_deadline` (đổi lượt luân phiên) mà `game_colat_run`
+dựng lại cả bàn lẫn đồng hồ — `game_colat_result` / `game_colat_check` đọc chung hàm này; `game_colat_deal` = `game_chess_deal`.
 
 **Tiến lên** (`tienlen.js`, bản miền Nam, đối chiếu luật dautri.com — chỉ lấy luật, chữ tự viết): 2–4 người, mỗi người
 13 lá (2–3 người thì thừa lá, bỏ úp). Lá c = hạng × 4 + chất, hạng 3 < 4 < … < A < 2, chất bích < nhép < rô < cơ.
