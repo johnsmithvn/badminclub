@@ -217,9 +217,12 @@ cân, hiệu ứng, màn kết thúc dùng chung ở `ChessStage.jsx` (`ChessSta
   người chơi và lớp Cận cảnh (`CutScene.jsx`) cũng viết cứng màu. Hiệu ứng `cg*` / `cs*` / `gbPop` ở `effects.css`; phần
   chỉ hiện lúc chạy hiệu ứng để nền opacity 0 nên "giảm chuyển động" không sót gì. Nhảy / nhún ở đây là ngoại lệ có chủ
   đích của §6 (chỉ trên bàn chơi, không dùng cho UI app).
-- **Bàn Cờ vây · Vây sao** (cùng bản, 2026-11-14): cùng ngoại lệ — trời đêm tinh vân, lưới phát sáng, Đen là hành tinh có
-  vành, Trắng là ngôi sao (vẽ bằng CSS, cỡ theo khoảng cách đường kẻ — bàn 588 cho cả 9 / 13 / 19). Màu đất lúc đếm, ảnh đại
-  diện (`SKY`) viết cứng; nút Đặt quân / Bỏ lượt, bảng điểm dưới bàn vẫn dùng token. Hiệu ứng `cv*` / `csSwirl` / `csCore`.
+- **Bàn Cờ vây · Bàn gỗ** (bản "Cờ vây · Bàn gỗ", 2026-12-09, thay Vây sao): cùng ngoại lệ — bảng màu `WOOD` trong
+  `CoVayBoard.jsx` (mặt gỗ vân, đường kẻ nâu đậm, quân đá Đen / Trắng có bóng, nước vừa đi có vòng màu ngược, đất lúc đếm là ô
+  vuông nhỏ). Toạ độ chuẩn cờ vây: cột A–T bỏ chữ I, hàng đếm từ dưới. Bàn vẽ đúng cỡ px theo ô bàn như Cờ lật: rộng thì cột
+  thẻ người chơi 240px bên trái (Bắt được · Vùng · cán cân ước điểm + dòng tóm luật) và toạ độ bốn cạnh; hẹp thì thanh cao
+  54px trên / dưới, toạ độ cạnh trên + trái. Màn kết thúc (`OverScreen` của ChessStage) và Cận cảnh co theo bàn từ cỡ 588.
+  Thẻ, nút (Đặt quân kèm toạ độ đang ngắm), bảng điểm dùng token. Hiệu ứng `cv*` / `csSwirl` / `csCore`.
 - **Bàn Domino · Bàn gỗ quán nước** (bản "Giao diện 6 game", 2026-12-05): cùng ngoại lệ, bảng màu `DM` trong `DominoBoard.jsx`
   (mặt bàn gỗ viền tối, quân ngà chấm đen / đỏ, nọc lưng xanh). Máy tính: đối thủ ngồi trái / trên / phải bàn; điện thoại và
   người xem: đối thủ một hàng trên bàn. Con đôi nằm dọc trên dây, hai mốc đầu dây viền ngọc nét đứt, quân trên tay dựng đứng.

@@ -81,9 +81,6 @@ export default function ChessStage({ sk, box, top, bottom, turnTop, turnBottom, 
   // Bàn co theo chiều chật hơn của ô bàn (màn chơi không cuộn); thanh người chơi / nút bám đúng bề ngang bàn.
   const [ref, k] = useFit(DW, DH)
   const lane = { width: '100%', maxWidth: DW * k, margin: '0 auto', flexShrink: 0 }
-  // Màn kết thúc che bàn — cho gấp lại để xem thế cờ cuối; ván mới (over đổi) thì hiện lại.
-  const [peek, setPeek] = useState(null)
-  const hidden = peek === over?.title + over?.sub
   const gem = (pos) => <span aria-hidden="true" style={{ position: 'absolute', ...pos, width: 16, height: 16, transform: 'rotate(45deg)', background: sk.acc, boxShadow: '0 0 12px ' + sk.acc }} />
 
   return (
@@ -105,21 +102,7 @@ export default function ChessStage({ sk, box, top, bottom, turnTop, turnBottom, 
             <div style={{ position: 'relative', width: box.w, height: box.h, userSelect: 'none', touchAction: 'manipulation' }}>
               {/* Gói bàn vào một lớp riêng (isolation): zIndex của quân trong bàn (Cờ gánh tới 55) không vượt được màn kết thúc. */}
               <div style={{ position: 'absolute', inset: 0, isolation: 'isolate' }}>{children}</div>
-              {over && !hidden && (
-                <div style={{ position: 'absolute', inset: 0, zIndex: 20, borderRadius: box.radius, background: 'rgba(5,6,16,.74)', backdropFilter: 'blur(3px)', animation: overDelay ? `chOverIn .4s ease-out ${overDelay}s both` : undefined, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center' }}>
-                  <div style={{ font: 'italic 700 50px/1.1 var(--font-display)', color: sk.acc, textShadow: '0 0 30px ' + sk.acc }}>{over.title}</div>
-                  {over.sub && <div style={{ font: '400 17px/1.4 var(--font-sans)', color: '#e6edf7', maxWidth: 420 }}>{over.sub}</div>}
-                  <div style={{ display: 'flex', gap: 10, marginTop: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-                    {(overActions || []).map((x, i) => (
-                      <button key={x.key} type="button" onClick={x.on} style={{
-                        padding: '12px 22px', borderRadius: 12, font: `${i ? 600 : 800} 16px/1 var(--font-sans)`, cursor: 'pointer',
-                        ...(i ? { background: 'transparent', color: '#fff', border: '1px solid rgba(255,255,255,.3)' } : { background: sk.acc, color: '#1a1200', border: '1px solid ' + sk.acc }),
-                      }}>{x.label}</button>
-                    ))}
-                    <button type="button" onClick={() => setPeek(over.title + over.sub)} style={{ padding: '12px 18px', borderRadius: 12, font: '600 16px/1 var(--font-sans)', cursor: 'pointer', background: 'transparent', color: '#cbd5e1', border: '1px solid rgba(255,255,255,.2)' }}>{t('games.chess.viewBoard')}</button>
-                  </div>
-                </div>
-              )}
+              <OverScreen sk={sk} radius={box.radius} over={over} overActions={overActions} overDelay={overDelay} />
             </div>
           </div>
         </div>
@@ -141,6 +124,31 @@ export default function ChessStage({ sk, box, top, bottom, turnTop, turnBottom, 
       )}
 
       {actions?.length > 0 && <ActionRow actions={actions} style={lane} />}
+    </div>
+  )
+}
+
+/**
+ * Màn kết thúc che bàn (đặt trong khung bàn có position: relative, cỡ thiết kế): `over` { title, sub } | null ·
+ * `overActions` [{ key, label, on }] (nút đầu tô màu `sk.acc`) · `radius` bo góc · `overDelay` giây chờ trước khi hiện.
+ * Có nút Xem bàn để gấp lại xem thế cờ cuối; ván mới (over đổi) thì hiện lại. Luôn render (trả null) để giữ trạng thái gấp.
+ */
+export function OverScreen({ sk, radius, over, overActions, overDelay }) {
+  const [peek, setPeek] = useState(null)
+  if (!over || peek === over.title + over.sub) return null
+  return (
+    <div style={{ position: 'absolute', inset: 0, zIndex: 20, borderRadius: radius, background: 'rgba(5,6,16,.74)', backdropFilter: 'blur(3px)', animation: overDelay ? `chOverIn .4s ease-out ${overDelay}s both` : undefined, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24, textAlign: 'center', pointerEvents: 'auto' }}>
+      <div style={{ font: 'italic 700 50px/1.1 var(--font-display)', color: sk.acc, textShadow: '0 0 30px ' + sk.acc }}>{over.title}</div>
+      {over.sub && <div style={{ font: '400 17px/1.4 var(--font-sans)', color: '#e6edf7', maxWidth: 420 }}>{over.sub}</div>}
+      <div style={{ display: 'flex', gap: 10, marginTop: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+        {(overActions || []).map((x, i) => (
+          <button key={x.key} type="button" onClick={x.on} style={{
+            padding: '12px 22px', borderRadius: 12, font: `${i ? 600 : 800} 16px/1 var(--font-sans)`, cursor: 'pointer',
+            ...(i ? { background: 'transparent', color: '#fff', border: '1px solid rgba(255,255,255,.3)' } : { background: sk.acc, color: '#1a1200', border: '1px solid ' + sk.acc }),
+          }}>{x.label}</button>
+        ))}
+        <button type="button" onClick={() => setPeek(over.title + over.sub)} style={{ padding: '12px 18px', borderRadius: 12, font: '600 16px/1 var(--font-sans)', cursor: 'pointer', background: 'transparent', color: '#cbd5e1', border: '1px solid rgba(255,255,255,.2)' }}>{t('games.chess.viewBoard')}</button>
+      </div>
     </div>
   )
 }

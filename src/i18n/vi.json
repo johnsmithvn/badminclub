@@ -7187,10 +7187,10 @@
     "covay": {
       "name": "Cờ vây",
       "desc": "Hai người thay phiên đặt quân đen, trắng lên giao điểm, vây quân và chiếm đất. Bàn 9 × 9, 13 × 13 hoặc 19 × 19, hết ván tự đếm điểm.",
-      "mark0": "Hành tinh (Đen) · đi trước",
-      "mark1": "Sao (Trắng)",
-      "side0": "Hành tinh",
-      "side1": "Sao",
+      "mark0": "Đen · đi trước",
+      "mark1": "Trắng · đi sau",
+      "side0": "Đen",
+      "side1": "Trắng",
       "you": "bạn",
       "thinking": "Đang nghĩ…",
       "barLine": "bắt {{caps}} · vùng {{area}}",
@@ -7199,15 +7199,13 @@
         "cap": "Hết số nước · đếm vùng"
       },
       "fx": {
-        "take0": "Hút {{n}} quân",
-        "take1": "Thu {{n}} quân",
+        "take": "Ăn {{n}} quân",
         "pass": "{{side}} bỏ lượt"
       },
       "cut": {
-        "title0": "Hố đen nuốt {{n}} ngôi sao",
-        "sub0": "Nhóm hết khí bị hút khỏi bầu trời",
-        "title1": "Siêu tân tinh thổi bay {{n}} hành tinh",
-        "sub1": "Ánh sao bao kín, hành tinh mất quỹ đạo"
+        "title0": "Đen ăn gọn {{n}} quân Trắng",
+        "title1": "Trắng ăn gọn {{n}} quân Đen",
+        "sub": "Nhóm hết khí bị nhấc khỏi bàn"
       },
       "size": "Cỡ bàn",
       "sizeOpt": {
@@ -7224,7 +7222,12 @@
       "passed": "{{side}} vừa bỏ lượt — bỏ lượt nữa là hết ván và đếm điểm",
       "scoreLine0": "{{side}}: {{stones}} quân + {{land}} đất = {{total}} điểm",
       "scoreLine1": "{{side}}: {{stones}} quân + {{land}} đất + {{komi}} komi = {{total}} điểm",
-      "howto": "Bàn có các đường kẻ; quân đặt lên giao điểm. Hành tinh (Đen) đi trước, hai bên thay phiên đặt một quân hoặc bỏ lượt. Quân đã đặt không di chuyển.\nKhí là giao điểm trống kề một nhóm quân (liền nhau theo hàng, cột). Nhóm nào hết khí thì bị ăn, nhấc khỏi bàn.\nKhông được tự sát: đặt xong mà nhóm của mình hết khí là nước sai — trừ khi nước đó ăn được quân đối phương.\nLuật ko: vừa bị ăn đúng một quân thì không được ăn lại ngay ở chỗ đó; đi một nước khác rồi mới được.\nHai bên bỏ lượt liền nhau là hết ván. Điểm = số quân trên bàn + số giao điểm trống chỉ giáp quân của mình. Sao (Trắng) được cộng 7,5 điểm (komi) vì đi sau, nên không bao giờ hoà.\nApp tự đếm điểm, không có bước đánh dấu quân chết: quân đã chết thì ăn hẳn trước khi bỏ lượt."
+      "howto": "Bàn có các đường kẻ; quân đặt lên giao điểm. Đen đi trước, hai bên thay phiên đặt một quân hoặc bỏ lượt. Quân đã đặt không di chuyển.\nKhí là giao điểm trống kề một nhóm quân (liền nhau theo hàng, cột). Nhóm nào hết khí thì bị ăn, nhấc khỏi bàn.\nKhông được tự sát: đặt xong mà nhóm của mình hết khí là nước sai — trừ khi nước đó ăn được quân đối phương.\nLuật ko: vừa bị ăn đúng một quân thì không được ăn lại ngay ở chỗ đó; đi một nước khác rồi mới được.\nHai bên bỏ lượt liền nhau là hết ván. Điểm = số quân trên bàn + số giao điểm trống chỉ giáp quân của mình. Trắng được cộng 7,5 điểm (komi) vì đi sau, nên không bao giờ hoà.\nApp tự đếm điểm, không có bước đánh dấu quân chết: quân đã chết thì ăn hẳn trước khi bỏ lượt.",
+      "putAt": "Đặt quân · {{at}}",
+      "capsLabel": "Bắt được",
+      "areaLabel": "Vùng",
+      "estimate": "Ước điểm",
+      "ruleLine": "Bàn {{n}} × {{n}} · Trắng cộng {{komi}} điểm komi"
     },
     "masoi": {
       "name": "Ma sói",

@@ -1,4 +1,4 @@
-// Bàn Cờ vây · Vây sao (CoVayBoard): dựng được ở cả 3 cỡ bàn và hai ghế, mỗi quân trên bàn vẽ đúng một lần, nước ăn quân
+// Bàn Cờ vây · Bàn gỗ (CoVayBoard): dựng được ở cả 3 cỡ bàn và hai ghế, mỗi quân trên bàn vẽ đúng một lần, nước ăn quân
 // có quân bay đi (cvShot) đúng số quân bị ăn, hết ván thì có bảng điểm.
 // Chạy: node src/__tests__/games/covayBoard.test.js
 
@@ -28,7 +28,7 @@ s = cv.apply(s, 0, { i: 10 })
 assert.deepEqual(s.last.captured, [1], 'luật phải ăn đúng quân ở 1')
 const out = html(Board, { state: s, mySeat: 1, canMove: true, onMove() {} })
 assert.equal(count(out, /cvShot/g), 1, 'ăn một quân → đúng một quân bay đi')
-assert.ok(out.includes('Hút 1 quân'), 'thiếu chữ Hút')
+assert.ok(out.includes('Ăn 1 quân'), 'thiếu chữ Ăn')
 assert.equal(count(out, /cvDrop/g), 1, 'chỉ quân vừa đặt được rơi xuống')
 
 // Hết ván: hai bên bỏ lượt → bảng điểm.

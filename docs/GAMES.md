@@ -404,14 +404,18 @@ Không thêm vào `MobileFooterNav` (5 slot đã đầy).
 - **Sticker**: 8 hình (`components/games/characters.js` — `STICKERS`), gửi qua kênh chat sẵn có dưới dạng chữ `:stk:<id>:`
   (`stickerText` / `stickerOf`) — không đổi giao thức, máy cũ thấy chuỗi chữ. Khay mở bằng nút mặt cười trong `RoomChat`.
 - **Bong bóng**: `useBubbles(g.chat)` (RoomChat.jsx) → tin mới nhất của từng người trong 3 giây; `GameRoom` đổi sang
-  `bubbles` theo ghế, bàn có `ChessStage` đưa vào `top/bottom.bubble`. Đã nối: Cờ gánh, Cờ vây, Cờ vua, Cờ tướng, Cờ úp.
+  `bubbles` theo ghế, bàn có `ChessStage` đưa vào `top/bottom.bubble`. Đã nối: Cờ gánh, Cờ vua, Cờ tướng, Cờ úp; Cờ vây tự
+  gắn `Bubble` lên quân đại diện trên thẻ người chơi.
 - **Cận cảnh** (`CutScene.jsx`): dải phim diễn lại đòn ăn quân, nút bật / tắt ở đầu phòng (`CLOSEUP_GAMES`), nhớ theo máy,
   mặc định tắt. Suy từ `state.last` như `ChessFx` — không hẹn giờ, không giữ state.
 - **Cờ gánh · Ruộng làng**: Làng Lúa (ghế 0) / Làng Sen (ghế 1), vẽ trên `ChessStage` (phòng thật: `STAGED`; phòng máy:
   `inFrame`). Gánh / vây tách ở UI từ `last.flipped` (`splitCaps`) — **không đổi luật / SQL**.
-- **Cờ vây · Vây sao**: Đen = hành tinh, Trắng = ngôi sao (ảnh đại diện `SKY`), vẽ trên `ChessStage` (`STAGED`), bàn 588
-  cho cả 9 / 13 / 19. Nhóm còn một khí nháy đỏ, quân bị ăn bay đi, ăn ≥ 2 quân + bật Cận cảnh → cảnh hố đen (`kind 'hole'`).
-  Giữ nguyên chạm-ngắm trên điện thoại, báo lý do nước cấm, ô ko, bảng điểm. Không đổi luật / SQL.
+- **Cờ vây · Bàn gỗ** (2026-12-09, thay Vây sao): bàn gỗ, quân đá Đen / Trắng, toạ độ A–T (bỏ I) / 1–19, vòng đánh dấu
+  nước vừa đi. Tự vẽ bố cục như Cờ lật (không còn `ChessStage`, vẫn trong `STAGED` / `ownStage` để phòng đưa `actions`,
+  `overActions`, `note`, `bubbles`): rộng → cột thẻ trái (Bắt được · Vùng · cán cân ước điểm), hẹp → thanh trên / dưới.
+  Dùng lại `ActionRow`, `Bubble`, `OverScreen` của ChessStage. Nhóm còn một khí nháy đỏ, quân bị ăn bay đi, ăn ≥ 2 quân +
+  bật Cận cảnh → cảnh xoáy (`kind 'hole'`, tông gỗ). Giữ nguyên chạm-ngắm trên điện thoại (nút "Đặt quân · D4"), báo lý do
+  nước cấm, ô ko, bảng điểm. Không đổi luật / SQL.
 - **Cờ vua / Cờ tướng / Cờ úp · Sinh động**: skin nhân vật mới (mặc định, giữ 3 skin cũ). Ăn quân + bật Cận cảnh → cảnh đấu
   (`kind 'duel'`, kiểu đòn theo quân: Tốt đâm · Mã nhảy · Tượng giẫm · Xe húc · Hậu phóng phép · Vua chém; Cờ tướng thêm Pháo
   nã đạn · Sĩ quạt · Tướng đóng ấn). Phong cấp / Tốt qua sông → cảnh thăng cấp (`kind 'rise'`; phong lại quân đã mất = Hồi sinh).
