@@ -94,8 +94,11 @@ export function planScheduleEdit(db, sched, form) {
   // Ngày đã có buổi thì không sinh nữa — kể cả buổi đó đang bị khoá hoặc đã qua. Bỏ qua bước
   // này là `UNIQUE (schedule_id, date)` nổ 23503/23505, và theo `storage.js: flush` thì op
   // hỏng nằm lại trong hàng đợi MÃI, mọi thay đổi sau nó không xuống được DB.
+  // Sinh cả HÔM NAY: luật "không đụng buổi hôm nay" là cho buổi ĐÃ CÓ (có thể đang đánh), còn
+  // ngày chưa có buổi thì thêm mới không đụng gì. Lọc `> today` là kéo dài lịch hết hạn vào đúng
+  // hôm có tập thì hôm đó mất buổi.
   const had = new Set(mine.map((s) => s.date))
-  const add = wanted.filter((d) => !had.has(d) && d > today)
+  const add = wanted.filter((d) => !had.has(d) && d >= today)
 
   const soft = locked.length === 0 && past.length === 0
   // Đổi nhóm là dời TẤT CẢ buổi sang nhóm mới, nên chỉ làm được khi không buổi nào rớt lại.

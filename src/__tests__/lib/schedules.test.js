@@ -57,8 +57,15 @@ assert.ok(moved.remove.indexOf('s04') < 0,
   'buổi ĐÃ CHỐT bị đem đi xoá → mất giá thành đã đóng băng và tiền khách đã thu của buổi đó')
 assert.deepEqual(moved.remove.sort(), ['s11', 's18', 's25'],
   'buổi draft tương lai không còn trong lịch mới thì phải xoá, không thì lịch nói một đằng buổi một nẻo')
-assert.deepEqual(moved.add, ['2026-09-17', '2026-09-24'],
-  'chuyển sang thứ 5 phải sinh đúng các thứ 5 CÒN LẠI của kỳ — 03 và 10 đã qua ngày hôm nay, không sinh ngược về quá khứ')
+assert.deepEqual(moved.add, ['2026-09-10', '2026-09-17', '2026-09-24'],
+  'chuyển sang thứ 5 phải sinh các thứ 5 từ HÔM NAY (10) trở đi — 03 đã qua, không sinh ngược về quá khứ')
+
+// BUG: lịch hết hạn, hôm nay sửa kéo dài ngày kết thúc → buổi của chính hôm nay phải được sinh.
+const EXPIRED = { ...SCHED, end: '2026-09-04' }
+const dbExp = { ...db, schedules: [EXPIRED], sessions: [mkSession('e04', '2026-09-04', 'closed')] }
+const revived = planScheduleEdit({ ...dbExp, today: '2026-09-11' }, EXPIRED, form({ end: '2026-09-30' }))
+assert.deepEqual(revived.add, ['2026-09-11', '2026-09-18', '2026-09-25'],
+  'kéo dài lịch vào đúng hôm có tập mà hôm nay không có buổi → cả nhóm mở app không thấy toạ')
 
 // Buổi draft nhưng đã qua ngày.
 const dbPast = { ...db, sessions: db.sessions.concat([mkSession('s01', '2026-09-01')]) }
