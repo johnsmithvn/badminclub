@@ -239,7 +239,8 @@ Chi tiết: [docs/RULES.md](docs/RULES.md).
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, cây file, phân lớp, đường lên Supabase |
 | [docs/FEATURES.md](docs/FEATURES.md) | Chức năng từng màn + luật nghiệp vụ dễ sai |
 | [docs/DATABASE.md](docs/DATABASE.md) | Schema, nguồn của từng con số, map state client ↔ Postgres |
-| [docs/TASKS.md](docs/TASKS.md) | Trạng thái thật của việc dựng app |
+| [docs/TASKS.md](docs/TASKS.md) | Việc còn mở |
+| [docs/TASKS_ARCHIVE.md](docs/TASKS_ARCHIVE.md) | Nhật ký các Phase/Đợt đã xong |
 | [docs/BACKTEST.md](docs/BACKTEST.md) | Hướng dẫn chạy lại lịch sử thật để kiểm tra công thức Elo & Điểm mùa |
 | [docs/HE_THONG_RATING_VA_DIEM_MUA.md](docs/HE_THONG_RATING_VA_DIEM_MUA.md) | Đặc tả chuyên sâu toán học và kiến trúc 3 trục điểm độc lập |
 | [DESIGN.md](DESIGN.md) | Token màu/chữ/spacing, khung app, copywriting |

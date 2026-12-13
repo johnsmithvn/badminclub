@@ -171,7 +171,7 @@ cộng `clubId, today, month` do `load()` gắn và `currentUserId, myRole, view
 
 Không có `clubStore` · `seq` · `backPaid` · `invites` — bốn khoá này đã bỏ: nhiều CLB trong bộ
 nhớ (xem dưới), bộ đếm id thay bằng `crypto.randomUUID()`, `back_credits` thay bằng
-`member_adjustments` (migration 0007), mời qua SĐT gỡ khỏi client (xem `TASKS.md` Đợt 1).
+`member_adjustments` (migration 0007), mời qua SĐT gỡ khỏi client (xem `TASKS_ARCHIVE.md` Đợt 1).
 
 **`ui`** — trạng thái màn hình, **không** persist:
 `tab, dialog, form, toast, picked, expanded, assignId, asnMode`
