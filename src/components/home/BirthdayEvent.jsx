@@ -10,7 +10,9 @@ import { t } from '#i18n'
  * Sự kiện sinh nhật: banner đầu trang chủ cho cả CLB + thiệp popup, cùng khung với 20/10
  * (SakuraEvent.jsx). Ai sinh nhật hôm nay lấy từ `club_members.birthday` (0115).
  * - Người có sinh nhật: thiệp tự mở MỘT lần trong ngày, banner có nút "Xem lại thiệp".
- * - Người khác: banner có nút mở thiệp của từng người. Không ghi khoá đã-xem.
+ * - Người khác: banner có nút "Gửi lời chúc" → thiệp mở ra là ô viết lời chúc (KHÔNG thấy lời chúc
+ *   mẫu, KHÔNG thổi nến — hai thứ đó chỉ dành cho người có sinh nhật). Gửi xong bung confetti và
+ *   lật sang mặt "Đã gửi" (event_wishes, 0116). Không ghi khoá đã-xem.
  * Thiệp: bánh kem 3 nến → bấm "Thổi nến" → nến tắt, khói bay, hát Happy Birthday, confetti bung
  * → mặt sau "Điều ước đã gửi". Lời chúc chọn 1 trong 3 mẫu (vi.json birthday.msg*), dàn chữ bằng
  * #lib/sakura.js nên dùng được `**cụm**` như thiệp 20/10.
@@ -169,19 +171,19 @@ function Banner({ isMobile, rm, club, stars, mine, onOpen }) {
       <span style={{ position: 'relative' }}>{label}</span>
     </button>
   )
-  // Mỗi người một chip phụ (không viền nổi) để mở thiệp từng người khi trùng ngày.
+  // Mỗi người một chip phụ (không viền nổi) để gửi lời chúc từng người khi trùng ngày.
   const chip = (s) => (
     <button key={s.id} type="button" onClick={() => onOpen(s.id)} style={{
       ...S.btnReset, gap: 6, padding: m ? '7px 11px' : '8px 13px', borderRadius: 999, background: BD.chipBg,
       border: '1px solid ' + BD.line, color: BD.goldSoft, font: `600 ${m ? 12 : 13}px/1 var(--font-sans)`, whiteSpace: 'nowrap',
     }}>
-      <span aria-hidden="true">🎂</span>{t('birthday.cardOf', { name: s.name })}
+      <span aria-hidden="true">💌</span>{t('birthday.wishOf', { name: s.name })}
     </button>
   )
   // Một người (hoặc chính mình): nút chính. Nhiều người: nút của mình (nếu có) + chip từng người.
   const actions = [
     mine && btn(t('birthday.reopen'), mine.id),
-    !mine && stars.length === 1 && btn(t('birthday.open'), stars[0].id),
+    !mine && stars.length === 1 && btn(t('birthday.wish'), stars[0].id),
     ...(stars.length > 1 || (mine && others.length) ? others.map(chip) : []),
   ].filter(Boolean)
 
@@ -248,13 +250,6 @@ function Card({ isMobile, rm, star, own, club, today, closing, onClose }) {
     return () => { live = false }
   }, [a, own, star.id, year])
 
-  const send = async () => {
-    if (sending || !wish.trim()) return
-    setSending(true)
-    const ok = await a.sendWish({ event: 'birthday', year, toMember: star.id, text: wish })
-    setSending(false)
-    if (ok) setSaved(wish.trim())
-  }
   const nameOf = (id) => (db.members || []).find((x) => x.id === id)?.name || t('wishes.someone')
   const name = star.name
   const v = VARIANT_BY_YEAR[year] ?? pickVariant(star.id, year, VARIANTS)
@@ -280,6 +275,17 @@ function Card({ isMobile, rm, star, own, club, today, closing, onClose }) {
     // Chỉ hát lúc bấm: có cú bấm nên trình duyệt không chặn âm thanh.
     song(acRef)
     setPhase('blow')
+  }
+  // Người khác KHÔNG thổi nến (đó là phần của người có sinh nhật): gửi xong thì bung confetti,
+  // nến vẫn cháy, rồi lật sang mặt "Đã gửi".
+  const sendWish = async () => {
+    if (phase !== 'open' || sending || !wish.trim() || wish.trim() === saved) return
+    setSending(true)
+    const ok = await a.sendWish({ event: 'birthday', year, toMember: star.id, text: wish })
+    setSending(false)
+    if (!ok) return
+    setSaved(wish.trim())
+    setPhase('burst')
   }
 
   return (
@@ -316,11 +322,11 @@ function Card({ isMobile, rm, star, own, club, today, closing, onClose }) {
         <div style={{ flexShrink: 0, position: 'relative', display: 'grid', placeItems: 'center', paddingTop: m ? 4 : 6 }}>
           <span style={{
             position: 'absolute', left: '50%', top: '52%', width: cakeSize * 1.6, height: cakeSize * 1.1, transform: 'translate(-50%,-50%)',
-            borderRadius: '50%', pointerEvents: 'none', transition: 'opacity .6s ease', opacity: phase === 'open' ? 1 : 0.55,
+            borderRadius: '50%', pointerEvents: 'none', transition: 'opacity .6s ease', opacity: !own || phase === 'open' ? 1 : 0.55,
             background: 'radial-gradient(closest-side, rgba(255,205,110,.42), rgba(255,205,110,0))',
           }} />
           <span style={{ position: 'relative', display: 'block', animation: rm || !back ? 'none' : 'skFloat 3s ease-in-out .4s infinite' }}>
-            <Cake size={cakeSize} lit={phase === 'open'} rm={rm} />
+            <Cake size={cakeSize} lit={!own || phase === 'open'} rm={rm} />
           </span>
           {/* Tâm vụ nổ = ngang ngọn nến (y ≈ 15/140 cỡ bánh) cộng phần đệm trên. */}
           {back && <Burst seed={star.id.length + 7} top={(m ? 4 : 6) + cakeSize * 0.11} rm={rm} />}
@@ -333,9 +339,11 @@ function Card({ isMobile, rm, star, own, club, today, closing, onClose }) {
               transition: 'opacity .3s ease', opacity: phase === 'open' ? 1 : 0.35,
             }}>
               <span style={{ font: `600 ${m ? 10.5 : 11}px/1 var(--font-mono)`, letterSpacing: '.14em', textTransform: 'uppercase', color: BD.accent, textAlign: 'center' }}>
-                {t('birthday.hint')}
+                {t(own ? 'birthday.hint' : 'wishes.overline')}
               </span>
-              <span style={{ ...S.title(m), textAlign: 'center', marginBottom: 4 }}>{t('birthday.cardTitle')}</span>
+              <span style={{ ...S.title(m), textAlign: 'center', marginBottom: 4 }}>{own ? t('birthday.cardTitle') : name}</span>
+              {!own && <Compose m={m} name={name} value={wish} saved={saved} onChange={setWish} />}
+              {own && <>
               <span style={{ font: `600 ${m ? 13.5 : 14.5}px/1.3 var(--font-sans)`, color: BD.soft }}>{t('birthday.dear', { name })}</span>
               <span style={{ font: `600 ${m ? 18 : 21}px/1.3 var(--font-display)`, letterSpacing: '-0.005em', color: BD.title }}>
                 <Segs segs={msg.lead} />
@@ -354,6 +362,7 @@ function Card({ isMobile, rm, star, own, club, today, closing, onClose }) {
                 </div>
               )}
               <span style={{ ...S.sign, alignSelf: 'flex-end' }}>— {club}</span>
+              </>}
             </div>
           ) : (
             <div key="back" style={{
@@ -361,36 +370,31 @@ function Card({ isMobile, rm, star, own, club, today, closing, onClose }) {
               padding: m ? '6px 20px 18px' : '8px 28px 20px', animation: rm ? 'none' : `bdRise .5s ${EASE} .15s both`,
             }}>
               <span style={{ font: `600 ${m ? 10.5 : 11}px/1 var(--font-mono)`, letterSpacing: '.14em', textTransform: 'uppercase', color: BD.accent }}>
-                {t('birthday.wishOverline')}
+                {t(own ? 'birthday.wishOverline' : 'wishes.sentOverline')}
               </span>
-              <span style={{ ...S.title(m), lineHeight: 1.08, textWrap: 'balance' }}>{t('birthday.finalTitle', { name })}</span>
-              <span style={{ font: `400 ${m ? 14 : 15}px/1.6 var(--font-sans)`, color: BD.body, maxWidth: m ? 280 : 340 }}><Segs segs={final} /></span>
+              <span style={{ ...S.title(m), lineHeight: 1.08, textWrap: 'balance' }}>{t(own ? 'birthday.finalTitle' : 'wishes.sentTitle', { name })}</span>
+              <span style={{ font: `400 ${m ? 14 : 15}px/1.6 var(--font-sans)`, color: BD.body, maxWidth: m ? 280 : 340 }}>
+                {own ? <Segs segs={final} /> : t('wishes.sentText', { name })}
+              </span>
               <span style={S.sign}>{club} · {date}</span>
-              {phase === 'final' && (own
-                ? <Received m={m} rows={got} nameOf={nameOf} />
-                : <Compose m={m} name={name} value={wish} saved={saved} onChange={setWish} />)}
+              {phase === 'final' && own && <Received m={m} rows={got} nameOf={nameOf} />}
             </div>
           )}
         </div>
 
         <div style={{ flexShrink: 0, display: 'flex', padding: m ? '12px 16px 14px' : '14px 24px 18px', borderTop: '1px solid ' + BD.footLine }}>
-          {phase === 'final' && !own ? (
-            <div style={{ flex: 1, display: 'flex', gap: 8 }}>
-              <button type="button" onClick={onClose} style={{ ...S.ghost, flex: '0 0 auto', padding: '0 16px', height: 48 }}>
-                {t('birthday.done')}
-              </button>
-              <button type="button" onClick={send} disabled={sending || !wish.trim() || wish.trim() === saved}
-                style={{ ...S.cta, flex: 1, height: 48, opacity: sending || !wish.trim() || wish.trim() === saved ? 0.55 : 1 }}>
-                {sending ? t('wishes.sending') : t(saved ? 'wishes.update' : 'wishes.send')}
-              </button>
-            </div>
-          ) : phase === 'final' ? (
+          {phase === 'final' ? (
             <button type="button" onClick={onClose} style={{ ...S.ghost, flex: '1 0 auto', height: 48 }}>
-              {t('birthday.thanks')}
+              {t(own ? 'birthday.thanks' : 'birthday.done')}
+            </button>
+          ) : !own && phase === 'open' ? (
+            <button type="button" onClick={sendWish} disabled={sending || !wish.trim() || wish.trim() === saved}
+              style={{ ...S.cta, flex: '1 0 auto', height: 48, opacity: sending || !wish.trim() || wish.trim() === saved ? 0.55 : 1 }}>
+              {sending ? t('wishes.sending') : t(!saved ? 'wishes.send' : wish.trim() === saved ? 'wishes.sentBadge' : 'wishes.update')}
             </button>
           ) : (
             <button type="button" onClick={blow} disabled={phase !== 'open'} style={{ ...S.cta, flex: '1 0 auto', height: 48, opacity: phase === 'open' ? 1 : 0.7 }}>
-              {phase === 'open' ? t(own ? 'birthday.blow' : 'birthday.blowFor', { name }) : t('birthday.wishing')}
+              {phase === 'open' ? t('birthday.blow') : t(own ? 'birthday.wishing' : 'wishes.sentBadge')}
             </button>
           )}
         </div>
@@ -403,12 +407,12 @@ function Card({ isMobile, rm, star, own, club, today, closing, onClose }) {
 
 const PRESETS = ['wishes.preset0', 'wishes.preset1', 'wishes.preset2']
 
-/** Người khác: chọn câu có sẵn hoặc tự viết. Đã gửi rồi thì hiện sẵn để sửa. Gửi ở nút cuối thiệp. */
+/** Người khác: chọn câu có sẵn hoặc tự viết. Đã gửi rồi thì hiện sẵn để sửa. Gửi bằng nút cuối thiệp. */
 function Compose({ m, name, value, saved, onChange }) {
   return (
-    <div style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6, paddingTop: 14, borderTop: '1px dashed ' + BD.chipLine, textAlign: 'left' }}>
-      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, font: `600 ${m ? 13 : 13.5}px/1.3 var(--font-sans)`, color: BD.title }}>
-        {t('wishes.title', { name })}
+    <div style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', gap: 8, textAlign: 'left' }}>
+      <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, font: `600 ${m ? 12.5 : 13}px/1.3 var(--font-sans)`, color: BD.soft }}>
+        {t('wishes.pick')}
         {saved && <span style={{ flexShrink: 0, padding: '4px 8px', borderRadius: 999, background: BD.chip, border: '1px solid ' + BD.chipLine, font: '600 11px/1 var(--font-sans)', color: BD.deep }}>{t('wishes.sentBadge')}</span>}
       </span>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
