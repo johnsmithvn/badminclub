@@ -40,6 +40,9 @@ const BD = {
 const EASE = 'cubic-bezier(.2,.8,.2,1)'
 const CONFETTI = ['#FFC75C', '#FF8FA3', '#7CD3C8', '#B9A7FF', '#FF9F5A', '#8FD16A']
 const VARIANTS = 3
+// Ghim một mẫu cho cả CLB trong năm (chỉ số 0-based: 1 = msg1/final1 = "mẫu 2"). Năm không có ở
+// đây thì mỗi người một mẫu theo `pickVariant`.
+const VARIANT_BY_YEAR = { 2026: 1, 2027: 1 }
 // Thổi nến: nến tắt + khói (BLOW_MS) → confetti bung (BURST_MS) → mặt sau.
 const BLOW_MS = 700
 const BURST_MS = 1100
@@ -254,7 +257,7 @@ function Card({ isMobile, rm, star, own, club, today, closing, onClose }) {
   }
   const nameOf = (id) => (db.members || []).find((x) => x.id === id)?.name || t('wishes.someone')
   const name = star.name
-  const v = pickVariant(star.id, today.slice(0, 4), VARIANTS)
+  const v = VARIANT_BY_YEAR[year] ?? pickVariant(star.id, year, VARIANTS)
   const msg = parseGreeting(t(`birthday.msg${v}`, { name, club }), name)
   const final = greetingSegs(t(`birthday.final${v}`, { club }), null)
   const date = today.slice(5).split('-').reverse().join('.') + '.' + today.slice(0, 4)
