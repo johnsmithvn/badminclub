@@ -211,6 +211,7 @@ State `db` của client dùng shape gọn của prototype. Cài đặt tại `sr
 | `groups[].hasCustomPricing` | `member_groups.has_custom_pricing bool` | Nhóm áp dụng mức thu riêng hay theo biểu phí chung CLB (0062) |
 | `members[].badgeShelf` | `club_members.badge_shelf text[]` | Kệ tối đa 3 huy hiệu danh dự hiển thị trên profile (0027, 0053: ràng buộc CHECK max 3 & trigger guard) |
 | `members[].signature` | `club_members.signature text` | Câu châm ngôn cá nhân của thành viên, tự sửa được (0053) |
+| `members[].birthday` | `club_members.birthday date` | Ngày sinh (NULL = chưa khai), tự sửa được. Khai ở form đăng ký → `profiles.birthday` → chép sang khi được duyệt vào CLB. Không ghi ngược trong đường sync (0115) |
 | `notifications[]` | `notifications` | Thông báo cá nhân từng thành viên: mã CLB, memberId nhận, loại, payload (chỉ lưu ID/số), refType/refId, readAt, createdAt (0038) |
 | `activity_events` (DB-only, không nạp state `db`) | `activity_events` | Bảng tin hoạt động toàn CLB: mã CLB, actorId, loại sự kiện, payload (chỉ lưu ID/số), refType/refId, createdAt. Tải lazy-load phân trang trên UI (0038) |
 | `tournaments_*` (16 bảng giải đấu, nạp độc lập) | 16 bảng `tournament_*` | Phân hệ Giải đấu nạp riêng theo trang và ghi qua RPC nguyên tử (`advance.js`, `tournamentActions.js`), CỐ Ý KHÔNG đi qua `diff()` và state `db` chung (0057..0063) |
@@ -324,6 +325,7 @@ State `db` của client dùng shape gọn của prototype. Cài đặt tại `sr
 | `0110_games_season_points.sql` | Cược **điểm mùa** trong mini-game (`docs/GAMES.md` §4c): bảng sổ `game_season_points` (mỗi người mỗi phòng một dòng, cả CLB đọc, client không ghi) · `game_sp(options)` · trigger `game_rooms_sp_guard` (BEFORE INSERT / UPDATE OF options: `options.sp` 1..20, đúng danh sách game, không cược xu cùng lúc) · `game_rooms_sp_settle` (phòng playing → finished: người thua −sp, người thắng chia đều hũ). Server không biết số dư điểm mùa — máy khách chặn. `season.js` đọc sổ này như phiếu cược kèo. Không sửa RPC nào. Chạy sau 0109. |
 | `0111_games_one_room.sql` | Mỗi người chỉ ngồi **một** phòng chưa xong: trigger `game_players_one_room` (BEFORE INSERT / UPDATE OF left_at trên `game_room_players`). Ngồi phòng mới mà đang ngồi phòng **chờ** khác → tự `game_leave` phòng đó; đang ở phòng **chơi** dở → `games.err.busy`. Áp cho mọi phòng, không riêng phòng cược. Chạy sau 0110. |
 | `0112_games_next.sql` | RPC `game_next(p_from, p_max)` — "Ván tiếp" một bước: khoá phòng vừa xong `FOR UPDATE`; chưa có `next_room` thì `game_create` (người gọi làm chủ), có rồi thì `game_join` + bật Sẵn sàng. Chỉ người từng ngồi phòng cũ, phòng cũ phải `finished` / `abandoned`. Chạy sau 0111. Xem docs/GAMES.md §7c. |
+| `0115_member_birthday.sql` | Ngày sinh: cột `birthday date` ở `profiles` và `club_members`. `handle_new_user` đọc `birthday` từ metadata đăng ký; `approve_join_request` chép sang `club_members` (tạo mới: chép thẳng; ghép bản ghi có sẵn: chỉ điền khi đang NULL, không cần ô tick); thêm `birthday` vào danh sách trắng của `guard_member_self_update`. Không đụng `create_club`. Chạy sau 0114. |
 
 ---
 

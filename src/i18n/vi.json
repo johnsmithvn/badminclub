@@ -2762,6 +2762,8 @@
     "fPhoneOptional": "Không bắt buộc — có thì đăng nhập được bằng SĐT",
     "fGender": "Giới tính",
     "fLevel": "Trình độ",
+    "fBirthday": "Ngày sinh",
+    "fBirthdayHint": "Để CLB chúc mừng sinh nhật bạn",
     "optional": "không bắt buộc",
     "doLogin": "Đăng nhập",
     "doRegister": "Tạo tài khoản",

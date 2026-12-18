@@ -1490,8 +1490,11 @@ export function makeActions({ setDb, setUi, dbRef, uiRef, navRef, toast, reload,
         pendingLevel: null,
         pendingLevelFrom: null,
         note: f.eNote || '',
+        birthday: f.eBirthday || null,
         groupIds: gs.slice(),
       }
+      // Ngày sinh nằm NGOÀI đường sync (như signature, xem `toRows` ở dbmap.js) → ghi thẳng.
+      if ((mb.birthday || '') !== (was.birthday || '')) saveMemberCols(was.id, { birthday: mb.birthday })
 
       // Tính TRƯỚC updater rồi mới ghi: cộng dồn `kept`/`dropped` bên trong updater là đọc
       // state rồi gây side effect ở đó — React 19 StrictMode gọi updater hai lần và toast báo
@@ -2630,7 +2633,7 @@ export function makeActions({ setDb, setUi, dbRef, uiRef, navRef, toast, reload,
      * Thành viên tự đổi thông tin hồ sơ của mình trong CLB: tên hiển thị, tên đầy đủ, ảnh đại diện trong CLB.
      * Cập nhật trực tiếp `club_members` rồi `reload()`.
      */
-    updateMe: async ({ name, fullName, avatarUrl } = {}) => {
+    updateMe: async ({ name, fullName, avatarUrl, birthday } = {}) => {
       const d0 = db()
       const me = d0.members.find((m) => m.userId === d0.currentUserId)
       if (!me) return toast(t('toast.noMemberRecord'))
@@ -2639,12 +2642,13 @@ export function makeActions({ setDb, setUi, dbRef, uiRef, navRef, toast, reload,
       const full = String(fullName ?? me.fullName ?? '').trim()
       const currentAv = me.avatarUrl || ''
       const newAv = avatarUrl !== undefined ? (avatarUrl || '') : currentAv
-      if (nm === me.name && full === (me.fullName || '') && newAv === currentAv) {
+      const bd = birthday !== undefined ? (birthday || '') : (me.birthday || '')
+      if (nm === me.name && full === (me.fullName || '') && newAv === currentAv && bd === (me.birthday || '')) {
         return toast(t('toast.changeSame'))
       }
       try {
         const rows = unwrap(await supabase.from('club_members')
-          .update({ name: nm, full_name: full || null, avatar_url: newAv || null })
+          .update({ name: nm, full_name: full || null, avatar_url: newAv || null, birthday: bd || null })
           .eq('id', me.id)
           .select())
         if (!rows || rows.length === 0) {

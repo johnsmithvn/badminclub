@@ -20,7 +20,7 @@ import { useMobile } from '#hooks/useMobile.js'
 import { genderTxt, nextLevelStep, playerName } from '#lib/money.js'
 import { roleName } from '#lib/roles.js'
 import { getPlayerRating, rankTierOf, confidenceProgress, MIN_RATING } from '#lib/rating.js'
-import { ddmy } from '#utils/dates.js'
+import { ddmy, todayISO } from '#utils/dates.js'
 import { PUBLIC_PATHS } from '#routes'
 import { t } from '#i18n'
 
@@ -223,6 +223,7 @@ function MeCard({ me, myGroups, pending, db, a, profile }) {
   const [name, setName] = useState('')
   const [full, setFull] = useState('')
   const [avatarUrl, setAvatarUrl] = useState('')
+  const [birthday, setBirthday] = useState('')
   const [saving, setSaving] = useState(false)
   const [level, setLevel] = useState('')
   const [phone, setPhone] = useState('')
@@ -234,17 +235,19 @@ function MeCard({ me, myGroups, pending, db, a, profile }) {
     setName(me.name)
     setFull(me.fullName || '')
     setAvatarUrl(me.avatarUrl || '')
+    setBirthday(me.birthday || '')
   }
 
   const dirty = me && (
     name.trim() !== me.name ||
     full.trim() !== (me.fullName || '') ||
-    (avatarUrl || '') !== (me.avatarUrl || '')
+    (avatarUrl || '') !== (me.avatarUrl || '') ||
+    birthday !== (me.birthday || '')
   )
 
   const save = async () => {
     setSaving(true)
-    await a.updateMe({ name, fullName: full, avatarUrl })
+    await a.updateMe({ name, fullName: full, avatarUrl, birthday })
     setSaving(false)
   }
 
@@ -277,6 +280,9 @@ function MeCard({ me, myGroups, pending, db, a, profile }) {
 
             <Input label={t('profile.fDisplayName')} value={name} onChange={(e) => setName(e.target.value)} />
             <Input label={t('members.fFull')} value={full} onChange={(e) => setFull(e.target.value)} />
+            {/* Tự sửa được, không cần duyệt — `birthday` nằm trong danh sách trắng của guard (0115). */}
+            <Input label={t('auth.fBirthday')} type="date" mono value={birthday} max={todayISO()}
+              onChange={(e) => setBirthday(e.target.value)} hint={t('auth.fBirthdayHint')} />
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <Button variant={dirty ? 'primary' : 'secondary'} size="sm" icon="circle-check"
                 disabled={saving || !dirty || !name.trim()} onClick={save}>

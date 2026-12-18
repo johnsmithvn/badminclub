@@ -3,7 +3,7 @@ import { Alert, Button, Checkbox, Dialog, Icon, IconButton, Input, Select } from
 import { AvatarUpload, BankAccountSection, Mono, Overline } from '#ui'
 import { useApp } from '#contexts/AppContext.jsx'
 import { useMobile } from '#hooks/useMobile.js'
-import { WD, dd, genDates, monthTxt } from '#utils/dates.js'
+import { WD, dd, genDates, monthTxt, todayISO } from '#utils/dates.js'
 import { fmtK, genderTxt, intOf, offBackSuggest } from '#lib/money.js'
 import { resolveVenue, venueOptions } from '#lib/forms.js'
 import { planScheduleEdit } from '#lib/schedules.js'
@@ -740,8 +740,12 @@ function EditMemberDialog() {
           value={f.eEmail || ''} onChange={(e) => a.setF('eEmail', e.target.value)} />
       </div>
 
-      <Input label={t('members.fFull')}
-        value={f.eFull || ''} onChange={(e) => a.setF('eFull', e.target.value)} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+        <Input label={t('members.fFull')}
+          value={f.eFull || ''} onChange={(e) => a.setF('eFull', e.target.value)} />
+        <Input label={t('auth.fBirthday')} type="date" mono max={todayISO()}
+          value={f.eBirthday || ''} onChange={(e) => a.setF('eBirthday', e.target.value)} />
+      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
         <Select label={t('members.fGender')} value={f.eGender}

@@ -8,12 +8,13 @@ import { Alert, Button, Input, Select } from '#ds'
 import AuthLayout from '#components/layout/AuthLayout.jsx'
 import { useAuth } from '#contexts/AuthContext.jsx'
 import { genderTxt } from '#lib/money.js'
+import { todayISO } from '#utils/dates.js'
 import { t } from '#i18n'
 import cfg from '#config/app.js'
 
 const EMPTY = {
   email: '', password: '', password2: '',
-  name: '', nick: '', phone: '', gender: 'nam', level: cfg.levelsDefault[1],
+  name: '', nick: '', phone: '', gender: 'nam', level: cfg.levelsDefault[1], birthday: '',
 }
 
 export default function Register() {
@@ -74,6 +75,9 @@ export default function Register() {
           <Select label={t('auth.fLevel')} value={f.level} onChange={set('level')}
             options={cfg.levelsDefault.map((l) => ({ value: l, label: l }))} />
         </div>
+        {/* Ngày sinh → `profiles.birthday` → `club_members.birthday` khi được duyệt vào CLB (0115). */}
+        <Input label={t('auth.fBirthday')} type="date" mono value={f.birthday} onChange={set('birthday')}
+          max={todayISO()} autoComplete="bday" hint={t('auth.fBirthdayHint')} />
 
         {err && <Alert tone="danger">{err}</Alert>}
 

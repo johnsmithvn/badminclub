@@ -102,7 +102,7 @@ const lv1 = (db) => (db.levels || [])[1] || (db.levels || [])[0] || ''
  */
 export const editMemberForm = (m) => ({
   eId: m.id, eName: m.name, eFull: m.fullName || '', ePhone: m.phone || '', eEmail: m.email || '',
-  eGender: m.gender, eLevel: m.level, eNote: m.note || '',
+  eGender: m.gender, eLevel: m.level, eNote: m.note || '', eBirthday: m.birthday || '',
   eAvatarUrl: m.avatarUrl || '', eQrUrl: m.qrUrl || '',
   eBankHolder: m.bankHolder || '', eBankNo: m.bankNo || '', eBankName: m.bankName || '',
   eBankAccounts: (m.bankAccounts || []).slice(),

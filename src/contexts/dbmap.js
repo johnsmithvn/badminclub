@@ -77,6 +77,7 @@ export function toDb(raw, ctx) {
       badgeShelf: m.badge_shelf || [],
       badge_shelf: m.badge_shelf || [],
       signature: m.signature || '',
+      birthday: m.birthday || null,   // 'YYYY-MM-DD' (0115). CỐ Ý không ghi ngược trong đường sync, như signature.
       role: m.role, joined: m.joined_at, active: m.active, userId: m.user_id || null,
       linkedAt: dOf(m.linked_at), pendingLevel: m.pending_level || null,
       pendingLevelFrom: m.pending_level_from || null,

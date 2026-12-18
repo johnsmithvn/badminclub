@@ -105,7 +105,7 @@ export function AuthProvider({ children }) {
      * cả hai cột) và SĐT nổ trong trigger nên Postgres chỉ trả một câu chung — dịch ra tiếng
      * Việt ở đây thay vì để user đọc lỗi thô.
      */
-    async signUp({ email, password, name, nick, phone, gender, level }) {
+    async signUp({ email, password, name, nick, phone, gender, level, birthday }) {
       if (!supabase) throw new Error(t('auth.noDb'))
       const data = signUpUnwrap(await supabase.auth.signUp({
         email: email.trim(),
@@ -117,6 +117,7 @@ export function AuthProvider({ children }) {
             phone: (phone || '').replace(/\s/g, ''),
             gender: gender || '',
             level: level || '',
+            birthday: birthday || '',   // 'YYYY-MM-DD' hoặc rỗng — trigger handle_new_user cast ::date (0115)
           },
         },
       }))
