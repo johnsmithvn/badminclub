@@ -434,7 +434,7 @@ function Compose({ m, name, value, saved, onChange }) {
           border: '1px solid ' + BD.chipLine, background: '#FFFFFF', color: BD.title, outline: 'none',
           font: '400 16px/1.45 var(--font-sans)',
         }} />
-      <span style={{ alignSelf: 'flex-end', font: '500 11px/1 var(--font-mono)', color: BD.soft }}>{value.length}/300 · {t('wishes.private')}</span>
+      <span style={{ alignSelf: 'flex-end', font: '500 11px/1 var(--font-mono)', color: BD.soft }}>{value.length}/300</span>
     </div>
   )
 }

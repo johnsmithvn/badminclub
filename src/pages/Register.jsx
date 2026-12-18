@@ -5,10 +5,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Alert, Button, Input, Select } from '#ds'
+import { BirthdayInput } from '#ui'
 import AuthLayout from '#components/layout/AuthLayout.jsx'
 import { useAuth } from '#contexts/AuthContext.jsx'
 import { genderTxt } from '#lib/money.js'
-import { todayISO } from '#utils/dates.js'
 import { t } from '#i18n'
 import cfg from '#config/app.js'
 
@@ -31,6 +31,7 @@ export default function Register() {
     if (!f.email.trim() || !f.password) return setErr(t('auth.errRequired'))
     if (f.password.length < 6) return setErr(t('auth.errPasswordShort'))
     if (f.password !== f.password2) return setErr(t('auth.errPasswordMismatch'))
+    if (f.birthday === null) return setErr(t('auth.errBirthday'))
 
     setBusy(true)
     try {
@@ -76,8 +77,8 @@ export default function Register() {
             options={cfg.levelsDefault.map((l) => ({ value: l, label: l }))} />
         </div>
         {/* Ngày sinh → `profiles.birthday` → `club_members.birthday` khi được duyệt vào CLB (0115). */}
-        <Input label={t('auth.fBirthday')} type="date" mono value={f.birthday} onChange={set('birthday')}
-          max={todayISO()} autoComplete="bday" hint={t('auth.fBirthdayHint')} />
+        <BirthdayInput label={t('auth.fBirthday')} hint={t('auth.fBirthdayHint')} value={f.birthday}
+          onChange={(v) => setF((x) => ({ ...x, birthday: v }))} />
 
         {err && <Alert tone="danger">{err}</Alert>}
 

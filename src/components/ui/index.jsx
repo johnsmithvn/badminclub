@@ -621,6 +621,7 @@ export function CardList({
 
 export { SearchSelect } from './SearchSelect.jsx'
 export { AvatarUpload } from './AvatarUpload.jsx'
+export { BirthdayInput } from './BirthdayInput.jsx'
 export { BankAccountSection } from './BankAccountSection.jsx'
 export { QrModal } from './QrModal.jsx'
 export { PayDebtsDialog } from '#components/ui/PayDebtsDialog.jsx'

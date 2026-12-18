@@ -1,6 +1,6 @@
 // node src/__tests__/lib/birthday.test.js
 import assert from 'node:assert/strict'
-import { birthdaysToday, isBirthday, pickVariant } from '#lib/birthday.js'
+import { birthdaysToday, dmyToIso, isBirthday, isoToDmy, maskDmy, pickVariant } from '#lib/birthday.js'
 
 // Khớp ngày/tháng, bỏ qua năm sinh.
 assert.equal(isBirthday('1995-12-18', '2026-12-18'), true)
@@ -32,5 +32,34 @@ for (const id of ['a', 'b', 'uuid-1234', '']) {
   assert.ok(v >= 0 && v < 3)
   assert.equal(pickVariant(id, 2026, 3), v)
 }
+
+// Ô gõ ngày sinh: tự chèn '/', đệm 0 khi người gõ tự gõ dấu phân cách.
+assert.equal(maskDmy('1'), '1')
+assert.equal(maskDmy('12'), '12')
+assert.equal(maskDmy('120'), '12/0')
+assert.equal(maskDmy('12051990'), '12/05/1990')
+assert.equal(maskDmy('120519901234'), '12/05/1990', 'cắt ở 8 chữ số')
+assert.equal(maskDmy('12/05/1990'), '12/05/1990', 'gõ lại đúng chuỗi đã mask không đổi')
+assert.equal(maskDmy('1/'), '01')
+assert.equal(maskDmy('1/5/1990'), '01/05/1990')
+assert.equal(maskDmy('1-5-1990'), '01/05/1990')
+assert.equal(maskDmy('12/'), '12', 'xoá lùi qua dấu / không bị kẹt')
+assert.equal(maskDmy('ab'), '')
+
+// Đổi sang ISO + kiểm ngày thật.
+const T = '2026-12-18'
+assert.equal(dmyToIso('12/05/1990', T), '1990-05-12')
+assert.equal(dmyToIso('', T), '')
+assert.equal(dmyToIso('12/05/19', T), null, 'chưa gõ xong')
+assert.equal(dmyToIso('31/02/1990', T), null)
+assert.equal(dmyToIso('29/02/2000', T), '2000-02-29', '2000 nhuận')
+assert.equal(dmyToIso('29/02/1900', T), null, '1900 không nhuận')
+assert.equal(dmyToIso('01/13/1990', T), null)
+assert.equal(dmyToIso('00/05/1990', T), null)
+assert.equal(dmyToIso('01/01/1899', T), null)
+assert.equal(dmyToIso('19/12/2026', T), null, 'ngày tương lai')
+assert.equal(dmyToIso('18/12/2026', T), '2026-12-18')
+assert.equal(isoToDmy('1990-05-12'), '12/05/1990')
+assert.equal(isoToDmy(null), '')
 
 console.log('birthday check: OK')

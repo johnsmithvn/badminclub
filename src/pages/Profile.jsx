@@ -13,14 +13,14 @@
 import { Suspense, lazy, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button, Card, Icon, IconButton, Input, Select } from '#ds'
-import { AvatarUpload, Empty, LevelChip, Mono, Overline } from '#ui'
+import { AvatarUpload, BirthdayInput, Empty, LevelChip, Mono, Overline } from '#ui'
 import { useApp } from '#contexts/AppContext.jsx'
 import { useAuth } from '#contexts/AuthContext.jsx'
 import { useMobile } from '#hooks/useMobile.js'
 import { genderTxt, nextLevelStep, playerName } from '#lib/money.js'
 import { roleName } from '#lib/roles.js'
 import { getPlayerRating, rankTierOf, confidenceProgress, MIN_RATING } from '#lib/rating.js'
-import { ddmy, todayISO } from '#utils/dates.js'
+import { ddmy } from '#utils/dates.js'
 import WishesCard from '#components/profile/WishesCard.jsx'
 import { PUBLIC_PATHS } from '#routes'
 import { t } from '#i18n'
@@ -283,11 +283,10 @@ function MeCard({ me, myGroups, pending, db, a, profile }) {
             <Input label={t('profile.fDisplayName')} value={name} onChange={(e) => setName(e.target.value)} />
             <Input label={t('members.fFull')} value={full} onChange={(e) => setFull(e.target.value)} />
             {/* Tự sửa được, không cần duyệt — `birthday` nằm trong danh sách trắng của guard (0115). */}
-            <Input label={t('auth.fBirthday')} type="date" mono value={birthday} max={todayISO()}
-              onChange={(e) => setBirthday(e.target.value)} hint={t('auth.fBirthdayHint')} />
+            <BirthdayInput label={t('auth.fBirthday')} hint={t('auth.fBirthdayHint')} value={birthday} onChange={setBirthday} />
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
               <Button variant={dirty ? 'primary' : 'secondary'} size="sm" icon="circle-check"
-                disabled={saving || !dirty || !name.trim()} onClick={save}>
+                disabled={saving || !dirty || !name.trim() || birthday === null} onClick={save}>
                 {saving ? t('account.saving') : t('common.save')}
               </Button>
             </div>

@@ -1,9 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
 import { Alert, Button, Checkbox, Dialog, Icon, IconButton, Input, Select } from '#ds'
-import { AvatarUpload, BankAccountSection, Mono, Overline } from '#ui'
+import { AvatarUpload, BankAccountSection, BirthdayInput, Mono, Overline } from '#ui'
 import { useApp } from '#contexts/AppContext.jsx'
 import { useMobile } from '#hooks/useMobile.js'
-import { WD, dd, genDates, monthTxt, todayISO } from '#utils/dates.js'
+import { WD, dd, genDates, monthTxt } from '#utils/dates.js'
 import { fmtK, genderTxt, intOf, offBackSuggest } from '#lib/money.js'
 import { resolveVenue, venueOptions } from '#lib/forms.js'
 import { planScheduleEdit } from '#lib/schedules.js'
@@ -721,7 +721,7 @@ function EditMemberDialog() {
   })
   return (
     <Shell title={t('members.dlgEditTitle')}
-      onSubmit={() => a.saveMember()} submitLabel={t('common.save')}>
+      onSubmit={() => a.saveMember()} submitLabel={t('common.save')} disabled={f.eBirthday === null}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <AvatarUpload
           name={f.eName || ''}
@@ -743,8 +743,7 @@ function EditMemberDialog() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
         <Input label={t('members.fFull')}
           value={f.eFull || ''} onChange={(e) => a.setF('eFull', e.target.value)} />
-        <Input label={t('auth.fBirthday')} type="date" mono max={todayISO()}
-          value={f.eBirthday || ''} onChange={(e) => a.setF('eBirthday', e.target.value)} />
+        <BirthdayInput label={t('auth.fBirthday')} value={f.eBirthday} onChange={(v) => a.setF('eBirthday', v)} />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>

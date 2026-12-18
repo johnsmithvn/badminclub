@@ -36,7 +36,7 @@ export default function WishesCard({ me }) {
   const label = (ev) => (t(`wishes.event.${ev}`) === `wishes.event.${ev}` ? ev : t(`wishes.event.${ev}`))
 
   return (
-    <Card title={t('wishes.profileTitle')} subtitle={t('wishes.profileSub')} icon="gift" padding="16px 18px">
+    <Card title={t('wishes.profileTitle')} icon="gift" padding="16px 18px">
       {rows === null ? (
         <span style={{ font: 'var(--type-caption)', color: 'var(--text-muted)' }}>{t('wishes.loading')}</span>
       ) : !rows.length ? (

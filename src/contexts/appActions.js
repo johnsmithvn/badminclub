@@ -1460,6 +1460,7 @@ export function makeActions({ setDb, setUi, dbRef, uiRef, navRef, toast, reload,
       const d0 = db()
       const was = d0.members.find((m) => m.id === f.eId)
       if (!was) return
+      if (f.eBirthday === null) return toast(t('auth.errBirthday'))
       const gs = f.eGroups || []
       const gMonth = addMonth(d0.month, 1)
       // Đổi trình người ĐÃ đánh: mặc định là tiến bộ (trận cũ giữ nguyên điểm), chủ CLB chọn
