@@ -25,7 +25,7 @@ import {
   Bell, Calendar, Swords, User,
   BookOpen, Bookmark, Pin,
   Gamepad2, Hash, Flag, LogOut, Bot,
-  SkipForward, Lightbulb, Handshake, MessageCircle, ListOrdered, Smile,
+  SkipForward, Lightbulb, Handshake, MessageCircle, ListOrdered, Smile, Gift,
 } from 'lucide-react'
 
 export const ICONS = {
@@ -74,6 +74,7 @@ export const ICONS = {
   eraser: Eraser,
   'file-spreadsheet': FileSpreadsheet,
   flame: Flame,
+  gift: Gift,
   filter: Filter,
   'grip-vertical': GripVertical,
   'hand-coins': HandCoins,

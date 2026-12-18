@@ -212,6 +212,7 @@ State `db` của client dùng shape gọn của prototype. Cài đặt tại `sr
 | `members[].badgeShelf` | `club_members.badge_shelf text[]` | Kệ tối đa 3 huy hiệu danh dự hiển thị trên profile (0027, 0053: ràng buộc CHECK max 3 & trigger guard) |
 | `members[].signature` | `club_members.signature text` | Câu châm ngôn cá nhân của thành viên, tự sửa được (0053) |
 | `members[].birthday` | `club_members.birthday date` | Ngày sinh (NULL = chưa khai), tự sửa được. Khai ở form đăng ký → `profiles.birthday` → chép sang khi được duyệt vào CLB. Không ghi ngược trong đường sync (0115) |
+| `event_wishes` (DB-only, không nạp state `db`) | `event_wishes` | Lời chúc theo dịp/năm. Đọc/ghi thẳng qua `appActions`: `sendWish` (upsert), `loadWishes`, `loadMyWish`. Chỉ người nhận + người gửi đọc được (0116) |
 | `notifications[]` | `notifications` | Thông báo cá nhân từng thành viên: mã CLB, memberId nhận, loại, payload (chỉ lưu ID/số), refType/refId, readAt, createdAt (0038) |
 | `activity_events` (DB-only, không nạp state `db`) | `activity_events` | Bảng tin hoạt động toàn CLB: mã CLB, actorId, loại sự kiện, payload (chỉ lưu ID/số), refType/refId, createdAt. Tải lazy-load phân trang trên UI (0038) |
 | `tournaments_*` (16 bảng giải đấu, nạp độc lập) | 16 bảng `tournament_*` | Phân hệ Giải đấu nạp riêng theo trang và ghi qua RPC nguyên tử (`advance.js`, `tournamentActions.js`), CỐ Ý KHÔNG đi qua `diff()` và state `db` chung (0057..0063) |
@@ -326,6 +327,7 @@ State `db` của client dùng shape gọn của prototype. Cài đặt tại `sr
 | `0111_games_one_room.sql` | Mỗi người chỉ ngồi **một** phòng chưa xong: trigger `game_players_one_room` (BEFORE INSERT / UPDATE OF left_at trên `game_room_players`). Ngồi phòng mới mà đang ngồi phòng **chờ** khác → tự `game_leave` phòng đó; đang ở phòng **chơi** dở → `games.err.busy`. Áp cho mọi phòng, không riêng phòng cược. Chạy sau 0110. |
 | `0112_games_next.sql` | RPC `game_next(p_from, p_max)` — "Ván tiếp" một bước: khoá phòng vừa xong `FOR UPDATE`; chưa có `next_room` thì `game_create` (người gọi làm chủ), có rồi thì `game_join` + bật Sẵn sàng. Chỉ người từng ngồi phòng cũ, phòng cũ phải `finished` / `abandoned`. Chạy sau 0111. Xem docs/GAMES.md §7c. |
 | `0115_member_birthday.sql` | Ngày sinh: cột `birthday date` ở `profiles` và `club_members`. `handle_new_user` đọc `birthday` từ metadata đăng ký; `approve_join_request` chép sang `club_members` (tạo mới: chép thẳng; ghép bản ghi có sẵn: chỉ điền khi đang NULL, không cần ô tick); thêm `birthday` vào danh sách trắng của `guard_member_self_update`. Không đụng `create_club`. Chạy sau 0114. |
+| `0116_event_wishes.sql` | Bảng `event_wishes`: lời chúc thành viên gửi nhau theo dịp (`event`: `birthday`, `2010`…, không khoá cứng danh sách) và năm. UNIQUE (event, year, to_member, from_member) — gửi lại = sửa; không tự chúc mình; nội dung 1–300 ký tự. RLS: chỉ người nhận và người gửi ĐỌC; ghi/sửa/xoá chỉ dưới tên mình, người nhận cùng CLB. Chạy sau 0115. |
 
 ---
 

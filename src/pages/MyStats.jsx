@@ -39,6 +39,7 @@ import MyOpponentsCard from '#components/home/personal/MyOpponentsCard.jsx'
 import HomeMatchTab from '#components/home/HomeMatchTab.jsx'
 import ActivityTab from '#components/home/ActivityTab.jsx'
 import SakuraEvent from '#components/home/SakuraEvent.jsx'
+import BirthdayEvent from '#components/home/BirthdayEvent.jsx'
 
 export default function MyStats() {
   const { db, a, ui } = useApp()
@@ -242,6 +243,7 @@ export default function MyStats() {
         <LibraryTipBar key={db.clubId} isMobile />
 
         <SakuraEvent key={memberId} member={currentMember} isMobile />
+        <BirthdayEvent key={'bd' + memberId} member={currentMember} isMobile />
 
         {/* TabTrack & Tabs Mobile */}
         <TabTrack>
@@ -370,6 +372,7 @@ export default function MyStats() {
       <LibraryTipBar key={db.clubId} isMobile={false} />
 
       <SakuraEvent key={memberId} member={currentMember} isMobile={false} />
+      <BirthdayEvent key={'bd' + memberId} member={currentMember} isMobile={false} />
 
       {/* TabTrack & Tabs Desktop */}
       <TabTrack>

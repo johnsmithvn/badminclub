@@ -2706,6 +2706,49 @@ export function makeActions({ setDb, setUi, dbRef, uiRef, navRef, toast, reload,
     },
 
     /**
+     * Lời chúc theo dịp (`event_wishes`, 0116): đọc/ghi thẳng, không qua state `db`.
+     * Mỗi người một lời chúc cho một người / dịp / năm — gửi lại là sửa (upsert theo khoá đó).
+     * RLS chỉ cho người nhận và người gửi đọc.
+     */
+    sendWish: async ({ event, year, toMember, text }) => {
+      const d0 = db()
+      const me = d0.members.find((m) => m.userId === d0.currentUserId)
+      const body = String(text || '').trim().slice(0, 300)
+      if (!me || !supabase) { toast(t('toast.noMemberRecord')); return false }
+      if (!body) { toast(t('wishes.empty')); return false }
+      try {
+        unwrap(await supabase.from('event_wishes').upsert({
+          club_id: d0.clubId, event, year: Number(year), to_member: toMember, from_member: me.id,
+          text: body, updated_at: new Date().toISOString(),
+        }, { onConflict: 'event,year,to_member,from_member' }))
+      } catch (e) {
+        toast(e.message)
+        return false
+      }
+      toast(t('wishes.sent'))
+      return true
+    },
+    /** Lời chúc gửi tới `toMember` (chỉ trả về khi mình là người nhận). Năm mới nhất trước. */
+    loadWishes: async (toMember, event) => {
+      if (!supabase || !toMember) return []
+      let q = supabase.from('event_wishes')
+        .select('id, event, year, from_member, text, created_at').eq('to_member', toMember)
+      if (event) q = q.eq('event', event)
+      const { data, error } = await q.order('year', { ascending: false }).order('created_at', { ascending: true })
+      if (error) { console.warn('[wishes] load:', error.message); return [] }
+      return data || []
+    },
+    /** Lời chúc mình đã gửi cho `toMember` trong dịp/năm này ('' = chưa gửi) — để sửa lại. */
+    loadMyWish: async ({ event, year, toMember }) => {
+      const d0 = db()
+      const me = d0.members.find((m) => m.userId === d0.currentUserId)
+      if (!supabase || !me) return ''
+      const { data } = await supabase.from('event_wishes').select('text')
+        .match({ event, year: Number(year), to_member: toMember, from_member: me.id }).maybeSingle()
+      return data?.text || ''
+    },
+
+    /**
      * Thành viên tự xin đổi thông tin của mình trong CLB (handoff 01 §6).
      * SĐT áp dụng NGAY, trình độ áp dụng TỪ THÁNG SAU — vì trình độ ảnh hưởng giá khách và
      * thuật toán cân sân của những buổi đã chốt.

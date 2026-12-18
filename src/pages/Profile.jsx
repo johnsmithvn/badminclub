@@ -21,6 +21,7 @@ import { genderTxt, nextLevelStep, playerName } from '#lib/money.js'
 import { roleName } from '#lib/roles.js'
 import { getPlayerRating, rankTierOf, confidenceProgress, MIN_RATING } from '#lib/rating.js'
 import { ddmy, todayISO } from '#utils/dates.js'
+import WishesCard from '#components/profile/WishesCard.jsx'
 import { PUBLIC_PATHS } from '#routes'
 import { t } from '#i18n'
 
@@ -177,6 +178,7 @@ export default function Profile() {
       {/* Cột trái: Hồ sơ cá nhân trong CLB, xin đổi thông tin và tài khoản */}
       <div style={{ display: 'grid', gap: 16 }}>
         <MeCard me={me} myGroups={myGroups} pending={pending} db={db} a={a} profile={profile} />
+        {me && <WishesCard me={me} />}
         <AccountCard myClubs={myClubs} setActiveClub={setActiveClub} db={db} navigate={navigate} />
         {me && <Suspense fallback={null}><MyCoinsCard memberId={me.id} /></Suspense>}
       </div>
